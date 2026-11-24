@@ -108,12 +108,6 @@ body {
             scroll-margin-block-start: 5rem;
         }
 
-        .btn,
-        .btn-solid,
-        .btn-outline {
-            font-size: .875rem;
-        }
-
         * {
             scrollbar-width: thin;
             scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -238,57 +232,14 @@ body {
             margin-top: .125rem;
         }
 
-        #navbarDropdownToggleTheme {
-            width: 2.5rem;
-            height: 2.5rem;
-            border-radius: 50%;
-            background: color-mix(in oklab, var(--gallery-text) 6%, transparent);
-            color: var(--gallery-text);
-        }
-
         #navbarDropdownToggleTheme .theme-icon {
             display: none;
-            width: 1.125rem;
-            font-size: 1.125rem;
-            line-height: 1;
-            text-align: center;
         }
 
         html[data-theme-preference="light"] #navbarDropdownToggleTheme .theme-icon-light,
         html[data-theme-preference="dark"] #navbarDropdownToggleTheme .theme-icon-dark,
         html[data-theme-preference="auto"] #navbarDropdownToggleTheme .theme-icon-auto {
             display: inline-block;
-        }
-
-        #navbarDropdownToggleTheme[aria-expanded="true"] {
-            border-color: var(--bs-primary-fg-emphasis);
-            background-color: var(--gallery-accent-soft);
-            color: var(--bs-primary-fg-emphasis);
-        }
-
-        @media (hover: hover) {
-            #navbarDropdownToggleTheme:hover:not([aria-expanded="true"]) {
-                border-color: var(--bs-primary-fg-emphasis);
-                background-color: var(--gallery-accent-soft);
-                color: var(--bs-primary-fg-emphasis);
-            }
-        }
-
-        #navbarDropdownToggleTheme:focus-visible {
-            outline: 2px solid var(--bs-primary-fg-emphasis);
-            outline-offset: 3px;
-        }
-
-        @media (forced-colors: active) {
-            #navbarDropdownToggleTheme:focus-visible {
-                outline-color: Highlight;
-            }
-        }
-
-        @media (prefers-reduced-motion: no-preference) {
-            #navbarDropdownToggleTheme {
-                transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
-            }
         }
 
         #themeMenu {
@@ -671,58 +622,14 @@ body {
         }
 
         .pagination-controls {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
             justify-content: center;
-            gap: .5rem;
+            max-width: 100%;
         }
 
-        .pagination-button {
-            display: inline-flex;
-            min-width: 2.5rem;
-            min-height: 2.5rem;
-            align-items: center;
-            justify-content: center;
-            gap: .45rem;
-            padding-inline: .75rem;
-            border: 1px solid var(--gallery-accent-border);
-            border-radius: .65rem;
-            background: var(--gallery-surface);
-            color: var(--gallery-text);
-            font: inherit;
-            font-size: .875rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-        }
-
-        .pagination-button:hover:not(:disabled):not([aria-current]) {
-            border-color: var(--gallery-accent);
-            background: var(--gallery-accent-soft);
-        }
-
-        .pagination-button[aria-current="page"] {
-            border-color: var(--gallery-accent);
-            background: var(--gallery-accent);
-            color: var(--gallery-accent-contrast);
-        }
-
-        .pagination-button:disabled {
-            cursor: not-allowed;
-            opacity: .48;
-        }
-
-        .pagination-button:focus-visible {
-            outline: 2px solid var(--gallery-text);
-            outline-offset: 2px;
-            box-shadow: 0 0 0 4px var(--gallery-accent);
-        }
-
-        .pagination-ellipsis {
-            min-width: 1.5rem;
-            color: var(--gallery-muted);
-            text-align: center;
+        @media (max-width: 575.98px) {
+            .pagination-controls .btn-label-sm {
+                display: none;
+            }
         }
 
         @media (hover: hover) {
@@ -752,8 +659,7 @@ body {
             .work-card-play,
             .work-card-arrow,
             .work-card-media::before,
-            .work-card-media img,
-            .pagination-button {
+            .work-card-media img {
                 transition: none;
             }
         }
@@ -776,19 +682,6 @@ body {
             .gallery-count {
                 padding: .4rem .6rem;
                 font-size: .75rem;
-            }
-
-            .pagination-controls {
-                gap: .35rem;
-            }
-
-            .pagination-button {
-                min-width: 2.25rem;
-                padding-inline: .6rem;
-            }
-
-            .pagination-edge .pagination-button-text {
-                display: none;
             }
         }
 

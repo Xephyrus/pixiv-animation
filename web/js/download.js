@@ -23,6 +23,29 @@ for (const key of ['id', 'cookie', 'proxyPort']) {
 }
 localStorage.removeItem('pixiv-anim-character');
 
+let stickLogToBottom = true;
+
+function isLogNearBottom(threshold = 80) {
+  if (!logEl) return true;
+  return logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight <= threshold;
+}
+
+function scrollLogToBottom(force = false) {
+  if (!logEl) return;
+  if (!force && !stickLogToBottom) return;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+if (logEl) {
+  logEl.addEventListener(
+    'scroll',
+    () => {
+      stickLogToBottom = isLogNearBottom();
+    },
+    { passive: true },
+  );
+}
+
 function appendLog(message, cls = '') {
   if (logEl.dataset.empty !== '0') {
     logEl.textContent = '';
@@ -41,12 +64,13 @@ function appendLog(message, cls = '') {
   text.textContent = message;
   line.appendChild(text);
   logEl.appendChild(line);
-  logEl.scrollTop = logEl.scrollHeight;
+  scrollLogToBottom();
 }
 
 function clearLog() {
   logEl.textContent = '';
   logEl.dataset.empty = '0';
+  stickLogToBottom = true;
 }
 
 function cookieHasSession(cookie) {
@@ -279,10 +303,9 @@ form?.addEventListener('submit', async (event) => {
 
     if (result.viewUrl) {
       const a = document.createElement('a');
-      a.className = 'btn btn-link px-0';
+      a.className = 'btn btn-link theme-primary px-0';
       a.href = result.viewUrl;
       a.textContent = '查看作品 →';
-      a.style.color = 'var(--gallery-accent)';
       logEl.appendChild(a);
     }
   } catch (e) {

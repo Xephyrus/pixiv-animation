@@ -47,9 +47,15 @@ ob_start();
         <h1 class="gallery-title" id="title"><?= h($title) ?></h1>
         <p class="gallery-description" id="meta"><?= h($metaText) ?></p>
     </div>
-    <div class="d-flex gap-2">
-        <a class="btn-outline theme-primary" id="editLink" href="/edit/<?= h($id) ?>">编辑信息</a>
-        <a class="btn-outline theme-primary" href="/">返回图库</a>
+    <div class="action-btn-group btn-group" role="group" aria-label="作品操作">
+        <a class="btn-outline theme-primary" id="editLink" href="/edit/<?= h($id) ?>">
+            <i class="fa-regular fa-edit" aria-hidden="true"></i>
+            编辑信息
+        </a>
+        <a class="btn-outline theme-primary" href="/">
+            <i class="fa-solid fa-images" aria-hidden="true"></i>
+            返回图库
+        </a>
     </div>
 </header>
 <div class="artwork-grid mb-5" id="grid" data-ssr="1">

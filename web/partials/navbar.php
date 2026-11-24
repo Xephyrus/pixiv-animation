@@ -20,7 +20,7 @@ $navActive = $navActive ?? '';
             </li>
         </ul>
         <div class="nav-item-right">
-            <button class="btn-icon theme-secondary" type="button" id="navbarDropdownToggleTheme"
+            <button class="btn-subtle btn-icon theme-secondary" type="button" id="navbarDropdownToggleTheme"
                 data-bs-toggle="menu" data-bs-placement="bottom-end" aria-label="切换主题（自动）"
                 aria-controls="themeMenu" aria-expanded="false">
                 <i class="fas fa-sun theme-icon theme-icon-light" aria-hidden="true"></i>

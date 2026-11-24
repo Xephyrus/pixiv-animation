@@ -3,14 +3,6 @@
   margin-inline: auto;
 }
 
-.player-back-button {
-  display: inline-flex;
-  min-height: 2.5rem;
-  align-items: center;
-  gap: .5rem;
-  margin-block-end: .75rem;
-}
-
 .player {
   overflow: hidden;
   border: 1px solid var(--gallery-accent-border);
@@ -93,6 +85,18 @@
   opacity: 1;
 }
 
+.stage canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  translate: -50% -50%;
+}
+
 .progress-track {
   height: 3px;
   background: var(--gallery-accent-border);
@@ -116,15 +120,8 @@
   gap: .85rem;
 }
 
-.player-action,
-.player-action:is(:hover, :focus, :active, :focus-visible) {
-  border-color: var(--gallery-accent);
-  background: var(--gallery-accent);
-  color: #fff;
-}
-
 #playPauseButton {
-  min-width: 104px;
+  min-width: 6.5rem;
 }
 
 .artwork-grid {
@@ -345,75 +342,38 @@
   font-size: .75rem;
 }
 
-.download-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .75rem;
-}
-
-.download-actions :is(.btn-solid, .btn-outline) {
+.action-btn-group {
   display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  padding: .65rem 1rem;
-  font-weight: 650;
-  transition: background-color 150ms ease, border-color 150ms ease, scale 150ms ease;
+  flex-wrap: nowrap;
+  max-width: 100%;
 }
 
-.download-action-primary {
-  --download-action-text: var(--gallery-accent-contrast);
-  border-color: var(--gallery-accent);
-  background: var(--gallery-accent);
-  color: var(--download-action-text);
-  box-shadow: 0 4px 10px rgb(var(--gallery-accent-rgb) / 22%);
-}
-
-.download-action-secondary {
-  border-color: color-mix(in oklab, var(--gallery-text) 18%, transparent);
-  color: var(--gallery-muted);
-}
-
-@media (hover: hover) {
-  .download-action-primary:not(:disabled):hover {
-    border-color: var(--gallery-accent-hover);
-    background: var(--gallery-accent-hover);
-    color: var(--download-action-text);
-  }
-
-  .download-action-secondary:not(:disabled):hover {
-    border-color: var(--gallery-accent);
-    background: var(--gallery-accent-soft);
-    color: var(--gallery-text);
-  }
+.action-btn-group > :is(.btn-solid, .btn-outline, .btn-subtle, a[class*="btn-"]) {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .download-actions :is(.btn-solid, .btn-outline):disabled {
   cursor: wait;
-  opacity: .65;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .download-actions :is(.btn-solid, .btn-outline):not(:disabled):active {
-    scale: .96;
-  }
-}
-
-.download-panel button:focus-visible {
-  outline: 2px solid var(--gallery-text);
-  outline-offset: 2px;
-  box-shadow: none;
 }
 
 .download-log-panel {
   display: flex;
   height: 100%;
   flex-direction: column;
+  gap: .875rem;
 }
 
 .download-log-heading {
   flex-wrap: wrap;
+  margin-bottom: 0;
+}
+
+.download-log-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  max-height: min(52vh, 520px);
 }
 
 .download-status {
@@ -456,14 +416,20 @@
   color: #f0aaa4;
 }
 
+.download-log.inset,
 #downloadLog {
-  flex: 1;
-  min-height: 18rem;
-  overflow: auto;
+  height: 100%;
+  min-height: 220px;
+  max-height: min(52vh, 520px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: .625rem;
   border: 1px solid color-mix(in oklab, var(--gallery-text) 10%, transparent);
   border-radius: .625rem;
-  background: color-mix(in oklab, var(--gallery-text) 3%, var(--gallery-surface));
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--gallery-surface) 55%, transparent), transparent 28px),
+    color-mix(in oklab, var(--gallery-text) 3%, var(--gallery-surface));
   color: var(--gallery-muted);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: .8125rem;
@@ -547,12 +513,6 @@
   color: #f0aaa4;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .download-actions :is(.btn-solid, .btn-outline) {
-    transition: none;
-  }
-}
-
 @media (max-width: 620px) {
   .download-panel {
     padding: 1rem;
@@ -563,8 +523,35 @@
     gap: 1.25rem;
   }
 
-  .download-actions :is(.btn-solid, .btn-outline) {
-    flex: 1 1 100%;
+  .action-btn-group.btn-group {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .action-btn-group.btn-group > :is(.btn-solid, .btn-outline, .btn-subtle, a[class*="btn-"]) {
+    width: 100%;
+    justify-content: center;
+    margin-inline-start: 0;
+    border-radius: 0;
+  }
+
+  .action-btn-group.btn-group > :is(.btn-solid, .btn-outline, .btn-subtle, a[class*="btn-"]):not(:first-child) {
+    margin-top: calc(-1 * var(--bs-btn-border-width, 1px));
+  }
+
+  .action-btn-group.btn-group > :is(.btn-solid, .btn-outline, .btn-subtle, a[class*="btn-"]):first-child {
+    border-top-left-radius: var(--bs-btn-border-radius, .5rem);
+    border-top-right-radius: var(--bs-btn-border-radius, .5rem);
+  }
+
+  .action-btn-group.btn-group > :is(.btn-solid, .btn-outline, .btn-subtle, a[class*="btn-"]):last-child {
+    border-bottom-left-radius: var(--bs-btn-border-radius, .5rem);
+    border-bottom-right-radius: var(--bs-btn-border-radius, .5rem);
+  }
+
+  .action-btn-group.btn-group > :is(.btn-solid, .btn-outline, .btn-subtle, a[class*="btn-"]):only-child {
+    border-radius: var(--bs-btn-border-radius, .5rem);
   }
 
   .download-log-heading {
@@ -575,8 +562,21 @@
     margin-inline-start: auto;
   }
 
+  .download-log-wrap,
+  .download-log.inset,
   #downloadLog {
-    min-height: 16rem;
+    min-height: 180px;
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 620px) {
+  .player-shell > .d-flex:has(.action-btn-group) {
+    display: block;
+  }
+
+  .player-shell .action-btn-group {
+    width: 100%;
   }
 }
 
@@ -684,13 +684,6 @@
 
 .edit-form .edit-field {
   margin-block-end: 1.25rem;
-}
-
-.edit-return-link:focus-visible,
-.edit-actions .download-action-secondary:focus-visible {
-  outline: 2px solid var(--bs-primary-fg-emphasis);
-  outline-offset: 2px;
-  box-shadow: none;
 }
 
 .edit-status {
@@ -807,15 +800,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 620px) {
-  .edit-actions {
-    flex-wrap: nowrap;
-  }
-
-  .edit-actions :is(.btn-solid, .btn-outline) {
-    flex: 1 1 0;
-  }
-}
 
 @media (max-width: 520px) {
   .edit-page-heading {
@@ -828,10 +812,7 @@
 }
 
 @media (forced-colors: active) {
-  .skip-to-content:focus-visible,
-  .edit-return-link:focus-visible,
-  .edit-actions .download-action-secondary:focus-visible,
-  #saveBtn:focus-visible {
+  .skip-to-content:focus-visible {
     outline-color: Highlight;
   }
 }

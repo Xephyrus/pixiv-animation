@@ -50,7 +50,7 @@ ob_start();
             <span>仅修改本地数据库，不会影响 <bdi>Pixiv</bdi> 上的作品。</span>
         </p>
     </div>
-    <a class="btn-outline theme-primary btn-styled edit-return-link" href="<?= h($viewUrl) ?>">
+    <a class="btn-outline theme-primary edit-return-link" href="<?= h($viewUrl) ?>">
         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
         返回作品
     </a>
@@ -99,12 +99,12 @@ ob_start();
                         placeholder="用逗号分隔，例如：うごイラ, オリジナル" autocomplete="off" />
                 </div>
 
-                <div class="download-actions edit-actions">
-                    <button type="submit" class="btn-solid theme-primary download-action-primary w-6" id="saveBtn">
+                <div class="download-actions edit-actions action-btn-group btn-group" role="group" aria-label="编辑操作">
+                    <button type="submit" class="btn-solid theme-primary" id="saveBtn">
                         <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
                         保存
                     </button>
-                    <a role="button" class="btn-outline theme-primary download-action-secondary w-6" href="<?= h($viewUrl) ?>">取消编辑</a>
+                    <a class="btn-outline theme-primary" href="<?= h($viewUrl) ?>" role="button">取消编辑</a>
                 </div>
 
                 <p id="editStatus" class="edit-status" role="status" aria-live="polite"></p>

@@ -111,17 +111,38 @@ function work_view_url(array $work): string
     return '/artworks/' . rawurlencode((string) $work['id']);
 }
 
-function work_cover_url(array $work): string
+function work_thumb_url(string $folder, string $file, int $width = 420): string
+{
+    $folder = basename($folder);
+    $file = basename($file);
+    if ($folder === '' || $file === '' || $folder === '.' || $file === '.') {
+        return '';
+    }
+
+    $width = max(64, min(960, $width));
+    return '/thumb/' . rawurlencode($folder) . '/' . rawurlencode($file) . '?w=' . $width;
+}
+
+function work_cover_url(array $work, int $width = 420): string
 {
     $id = (string) $work['id'];
     if ((int) $work['illustType'] === 2) {
         $folder = basename((string) $work['path']);
-        return '/downloads/' . rawurlencode($folder) . '/000000.jpg';
+        $file = '000000.jpg';
+        $meta = is_array($work['meta'] ?? null) ? $work['meta'] : [];
+        $frames = $meta['frames'] ?? null;
+        if (is_array($frames) && $frames !== []) {
+            $first = $frames[0] ?? null;
+            if (is_array($first) && isset($first['file']) && is_string($first['file']) && $first['file'] !== '') {
+                $file = basename($first['file']);
+            }
+        }
+        return work_thumb_url($folder, $file, $width);
     }
 
     $files = app_db()->listFiles($id);
     if ($files) {
-        return '/downloads/' . rawurlencode($id) . '/' . rawurlencode($files[0]);
+        return work_thumb_url($id, (string) $files[0], $width);
     }
     return '';
 }

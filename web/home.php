@@ -136,8 +136,8 @@ function render_page_button(
     bool $disabled = false,
     ?string $icon = null
 ): string {
-    $classes = 'pagination-button' . ($edge ? ' pagination-edge' : '');
-    $attrs = 'type="button" class="' . $classes . '" data-page="' . $page . '" aria-label="' . h($label) . '"';
+    $variant = $current ? 'btn-solid theme-primary active' : 'btn-outline theme-primary';
+    $attrs = 'type="button" class="' . $variant . '" data-page="' . $page . '" aria-label="' . h($label) . '"';
     if ($disabled) {
         $attrs .= ' disabled';
     }
@@ -150,7 +150,7 @@ function render_page_button(
         $content .= '<i class="fa-solid ' . h($icon) . '" aria-hidden="true"></i>';
     }
     if ($edge) {
-        $content .= '<span class="pagination-button-text">' . h($label) . '</span>';
+        $content .= '<span class="btn-label-sm">' . h($label) . '</span>';
     } else {
         $content .= h((string) $page);
     }
@@ -200,13 +200,13 @@ ob_start();
             显示第 <?= $start + 1 ?>–<?= $end ?> 部，共 <?= $totalWorks ?> 部
         <?php endif; ?>
     </p>
-    <div id="paginationControls" class="pagination-controls">
+    <div id="paginationControls" class="btn-group flex-wrap pagination-controls" role="group" aria-label="分页控件">
         <?php if ($totalPages > 1): ?>
             <?= render_page_button(1, '首页', false, true, $currentPage === 1, 'fa-angles-left') ?>
             <?= render_page_button(max(1, $currentPage - 1), '上一页', false, true, $currentPage === 1, 'fa-angle-left') ?>
             <?php foreach (gallery_visible_pages($currentPage, $totalPages) as $page): ?>
                 <?php if ($page === 'ellipsis'): ?>
-                    <span class="pagination-ellipsis" aria-hidden="true">…</span>
+                    <button type="button" class="btn-outline theme-primary" disabled aria-hidden="true">…</button>
                 <?php else: ?>
                     <?= render_page_button((int) $page, '第 ' . $page . ' 页', (int) $page === $currentPage) ?>
                 <?php endif; ?>

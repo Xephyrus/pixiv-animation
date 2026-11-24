@@ -61,12 +61,12 @@ ob_start();
                     </span>
                 </label>
     
-                <div class="download-actions">
-                    <button type="submit" class="btn-solid theme-primary download-action-primary btn-styled" id="startBtn">
+                <div class="download-actions action-btn-group btn-group" role="group" aria-label="下载操作">
+                    <button type="submit" class="btn-solid theme-primary" id="startBtn">
                         <i class="fa-solid fa-download" aria-hidden="true"></i>
                         开始下载
                     </button>
-                    <button type="button" class="btn-outline theme-primary download-action-secondary btn-styled" id="fetchMetaBtn">
+                    <button type="button" class="btn-outline theme-primary" id="fetchMetaBtn">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         查询作品信息
                     </button>
@@ -91,11 +91,14 @@ ob_start();
                 </div>
                 <p class="download-progress-text" id="downloadProgressText"></p>
             </div>
-            <div id="downloadLog" role="log" aria-labelledby="downloadLogTitle" aria-relevant="additions text">
-                <div class="download-log-empty">
-                    <span class="download-log-empty-icon"><i class="fa-regular fa-clipboard" aria-hidden="true"></i></span>
-                    <strong>还没有任务</strong>
-                    <span>填写作品信息后，开始下载或查询作品信息。</span>
+            <div class="download-log-wrap">
+                <div id="downloadLog" class="download-log inset" role="log"
+                    aria-labelledby="downloadLogTitle" aria-relevant="additions text">
+                    <div class="download-log-empty">
+                        <span class="download-log-empty-icon"><i class="fa-regular fa-clipboard" aria-hidden="true"></i></span>
+                        <strong>还没有任务</strong>
+                        <span>填写作品信息后，开始下载或查询作品信息。</span>
+                    </div>
                 </div>
             </div>
         </div>

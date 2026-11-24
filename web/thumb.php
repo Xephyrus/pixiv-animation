@@ -133,7 +133,7 @@ if ($sourceImage === false) {
 
 $thumb = imagecreatetruecolor($targetWidth, $targetHeight);
 if ($thumb === false) {
-    imagedestroy($sourceImage);
+    unset($sourceImage);
     serve_file($srcPath, $sourceType, $isHead);
 }
 
@@ -141,16 +141,16 @@ if ($thumb === false) {
 $white = imagecolorallocate($thumb, 255, 255, 255);
 imagefill($thumb, 0, 0, $white);
 imagecopyresampled($thumb, $sourceImage, 0, 0, 0, 0, $targetWidth, $targetHeight, $srcWidth, $srcHeight);
-imagedestroy($sourceImage);
+unset($sourceImage);
 
 if (!is_dir($cacheDir) && !mkdir($cacheDir, 0755, true) && !is_dir($cacheDir)) {
-    imagedestroy($thumb);
+    unset($thumb);
     serve_file($srcPath, $sourceType, $isHead);
 }
 
 $tmpPath = $cachePath . '.' . getmypid() . '.tmp';
 $saved = imagejpeg($thumb, $tmpPath, 82);
-imagedestroy($thumb);
+unset($thumb);
 
 if (!$saved || !rename($tmpPath, $cachePath)) {
     @unlink($tmpPath);

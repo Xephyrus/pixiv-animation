@@ -34,15 +34,17 @@ ob_start();
 ?>
 <main class="player-page d-flex align-items-center">
     <div class="player-shell">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-            <button id="playerBackButton" class="btn-outline theme-primary btn-styled" type="button">
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                返回上一页
-            </button>
-            <a role="button" class="btn-outline theme-primary btn-styled" href="/edit/<?= h($id) ?>">
-                <i class="fa-regular fa-edit" aria-hidden="true"></i>
-                编辑信息
-            </a>
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <div class="action-btn-group btn-group" role="group" aria-label="播放页操作">
+                <button id="playerBackButton" class="btn-outline theme-primary" type="button">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    返回上一页
+                </button>
+                <a class="btn-outline theme-primary" href="/edit/<?= h($id) ?>" role="button">
+                    <i class="fa-regular fa-edit" aria-hidden="true"></i>
+                    编辑信息
+                </a>
+            </div>
         </div>
         <section class="player" aria-label="动画播放器">
             <header class="player-header">
@@ -51,15 +53,17 @@ ob_start();
                 <span class="frame-counter" id="frameCounter" aria-live="polite">加载中...</span>
             </header>
             <div class="stage">
-                <img id="animationFrame" src="<?= h($firstFrameSrc) ?>" alt="动画帧 1" decoding="async" class="active">
-                <img id="bufferFrame" alt="" aria-hidden="true" decoding="async">
+                <?php if ($firstFrameSrc !== ''): ?>
+                    <img id="posterFrame" src="<?= h($firstFrameSrc) ?>" alt="动画帧 1" decoding="async" fetchpriority="high" class="active">
+                <?php endif; ?>
+                <canvas id="animationCanvas" hidden aria-label="动图画面"></canvas>
             </div>
             <div class="progress-track" aria-hidden="true">
                 <div class="progress" id="progress"></div>
             </div>
             <footer class="player-controls">
                 <div class="control-group">
-                    <button id="playPauseButton" class="btn-solid theme-primary player-action" type="button"
+                    <button id="playPauseButton" class="btn-solid theme-primary" type="button"
                         aria-pressed="false">播放</button>
                     <span class="hint">空格键播放 / 暂停</span>
                 </div>

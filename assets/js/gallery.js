@@ -38,7 +38,9 @@ function escapeHtml(value) {
 function createPageButton(page, { label, icon, current = false, edge = false, disabled = false }) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = `pagination-button${edge ? " pagination-edge" : ""}`;
+  button.className = current
+    ? "btn-solid theme-primary active"
+    : "btn-outline theme-primary";
   button.dataset.page = String(page);
   button.setAttribute("aria-label", label);
   button.disabled = disabled;
@@ -53,7 +55,7 @@ function createPageButton(page, { label, icon, current = false, edge = false, di
 
   if (edge) {
     const text = document.createElement("span");
-    text.className = "pagination-button-text";
+    text.className = "btn-label-sm";
     text.textContent = label;
     button.append(text);
   } else {
@@ -121,8 +123,10 @@ function renderPagination(totalPages, start, end) {
 
   for (const page of getVisiblePages(totalPages)) {
     if (page === "ellipsis") {
-      const ellipsis = document.createElement("span");
-      ellipsis.className = "pagination-ellipsis";
+      const ellipsis = document.createElement("button");
+      ellipsis.type = "button";
+      ellipsis.className = "btn-outline theme-primary";
+      ellipsis.disabled = true;
       ellipsis.setAttribute("aria-hidden", "true");
       ellipsis.textContent = "…";
       buttons.push(ellipsis);
