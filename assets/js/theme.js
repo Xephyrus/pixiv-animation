@@ -53,7 +53,7 @@
         const isActive = value === theme;
         button.classList.toggle('active', isActive);
         button.setAttribute('aria-pressed', String(isActive));
-        const check = button.querySelector('.theme-check, .fa-check');
+        const check = button.querySelector('.theme-check');
         if (check) {
           check.classList.toggle('d-none', !isActive);
           check.toggleAttribute('hidden', !isActive);

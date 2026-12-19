@@ -41,19 +41,19 @@ $navActive = 'home';
 
 ob_start();
 ?>
-<header class="gallery-heading">
+<header class="gallery-heading glass-panel">
     <div>
-        <p class="gallery-kicker"><i class="fa-solid fa-image" aria-hidden="true"></i> Artwork</p>
+        <p class="gallery-kicker"><?= icon('image') ?> Artwork</p>
         <h1 class="gallery-title" id="title"><?= h($title) ?></h1>
         <p class="gallery-description" id="meta"><?= h($metaText) ?></p>
     </div>
     <div class="action-btn-group btn-group" role="group" aria-label="作品操作">
         <a class="btn-outline theme-primary" id="editLink" href="/edit/<?= h($id) ?>">
-            <i class="fa-regular fa-edit" aria-hidden="true"></i>
+            <?= icon('edit') ?>
             编辑信息
         </a>
         <a class="btn-outline theme-primary" href="/">
-            <i class="fa-solid fa-images" aria-hidden="true"></i>
+            <?= icon('images') ?>
             返回图库
         </a>
     </div>

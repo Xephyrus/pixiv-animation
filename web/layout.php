@@ -13,6 +13,15 @@ $navActive = $navActive ?? '';
 $extraHead = $extraHead ?? '';
 $extraScripts = $extraScripts ?? '';
 $content = $content ?? '';
+
+require_once dirname(__DIR__) . '/src/icons.php';
+
+/** Cache-bust static assets by file mtime. */
+$asset_v = static function (string $relPath): string {
+    $full = dirname(__DIR__) . str_replace('/', DIRECTORY_SEPARATOR, $relPath);
+    $mtime = is_file($full) ? (string) filemtime($full) : '0';
+    return $relPath . '?v=' . rawurlencode($mtime);
+};
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -24,21 +33,25 @@ $content = $content ?? '';
     <style>
         html {
             color-scheme: light;
-            background-color: #faf7f3;
+            background-color: #eef1f6;
         }
 
         html[data-bs-theme="dark"] {
             color-scheme: dark;
-            background-color: #292a2d;
+            background-color: #1a1c21;
         }
     </style>
-    <script src="/assets/js/theme.js"></script>
+    <script src="<?= htmlspecialchars($asset_v('/assets/js/theme.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css"
         integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe"
         crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-    <link rel="stylesheet" href="/assets/css/app.css">
-    <link rel="stylesheet" href="/assets/css/player.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars($asset_v('/assets/css/tokens.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($asset_v('/assets/css/app.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($asset_v('/assets/css/player.css'), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/assets/favicon/favicon-32x32.png" type="image/png" sizes="32x32">

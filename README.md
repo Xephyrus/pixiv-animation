@@ -6,11 +6,14 @@
 
 ## 功能
 
-- **作品库**：分页展示、关键词搜索（角色 / 标题 / ID / 标签）、主题切换
+- **作品库**：分页展示、关键词搜索（角色 / 标题 / ID / 标签）、浅色 / 深色 / 自动主题切换
+- **界面**：冷色工具玻璃风格（`assets/css/tokens.css`），导航下划线强调；主题按钮 hover 不位移、不放大，避免页面跳动
+- **图标**：内联 SVG（`src/icons.php` / `assets/js/icons.js`），优先使用 `assets/*.svg`，其余回退 Bootstrap Icons；已去掉 Font Awesome
 - **大图查看**：作品页集成 Fancybox 灯箱，支持缩放、1:1、旋转、全屏、缩略图与左右切换（手机可滑动翻页与双指缩放）
 - **缩略图**：`/thumb/{folder}/{file}?w=420` 用 GD 生成并缓存 JPEG，卡片加载小图、灯箱才取原图，首屏更快更稳
+- **自然排序**：多页文件按 `p1`、`p2`、`p10` 自然序排列（非字典序）
 - **抓取下载**：按作品 ID 或链接抓取，`illustType` 0/1 取原图，2 下载 ugoira 压缩包并解压
-- **实时进度**：下载接口以 SSE 推送开始 / 单文件进度 / 完成 / 出错事件，页面进度条与日志即时更新
+- **实时进度**：SSE 推送 `start` / `file` / `progress` / `phase` / `info` / `done` / `error`；前端按文件聚合进度（适配并发下载），ugoira 解压阶段单独提示
 - **并发下载**：多图作品按 `DOWNLOAD_CONCURRENCY` 并行下载，失败文件自动换扩展名重试
 - **动图播放**：读取 `meta_json` 里的 `frames.file` 与逐帧 `delay`，按原速播放，支持播放 / 暂停与进度显示
 - **元数据**：动图记录 `src`、`originalSrc`、`mime_type` 与逐帧延迟，播放节奏与 Pixiv 一致
@@ -111,7 +114,7 @@ Cookie 与代理端口可通过请求头 `X-Pixiv-Cookie`、`X-Proxy-Port` 传�
 
 `GET /thumb/{folder}/{file}?w=420` 是作品页使用的缩略图端点：用 GD 按宽度生成 JPEG，缓存到 `downloads/.thumbs/{folder}/`；源图比目标窄、或没有 `gd` 时直接返回原图。`w` 取值 64–960，默认 420。
 
-`POST /api/download` 支持两种返回方式：请求头带 `Accept: text/event-stream` 时以 SSE 推送 `open` / `start` / `file` / `progress` / `info` / `done` / `error` 事件，下载页即用这种方式实时显示进度；不带时仍返回下载完成后的最终 JSON。注意 `php -S` 是单进程，下载期间其它请求会排队，生产环境建议用 nginx / php-fpm 或容器部署。
+`POST /api/download` 支持两种返回方式：请求头带 `Accept: text/event-stream` 时以 SSE 推送 `open` / `start` / `file` / `progress` / `phase` / `info` / `done` / `error` 事件，下载页即用这种方式实时显示进度（进度按文件聚合，适配并发；ugoira 解压前会推送 `phase: extract`）；不带时仍返回下载完成后的最终 JSON。注意 `php -S` 是单进程，下载期间其它请求会排队，生产环境建议用 nginx / php-fpm 或容器部署。
 
 ## 命令行脚本
 
@@ -154,11 +157,11 @@ SQLite 两张表：
 
 ```
 api/                  API 路由
-assets/               前端 CSS / JS / 图标
+assets/               前端 CSS / JS / SVG 图标（tokens.css、icons.js、*.svg）
 data/                 SQLite 数据库与 CA 证书
 downloads/            作品文件（{id}/ 或 {id}_ugoira1920x1080/）
 scripts/              CLI 脚本与启动脚本
-src/                  核心类（Config / Database / HttpClient / PixivApi / Downloader）
+src/                  核心类（Config / Database / HttpClient / PixivApi / Downloader / icons.php）
 web/                  页面模板
 router.php            内置服务器路由
 ```
@@ -173,4 +176,4 @@ router.php            内置服务器路由
 ## 说明
 
 - 仅用于个人备份与浏览已购买 / 可访问的作品，请遵守 Pixiv 的服务条款与当地法律，不要二次分发。
-- 项目不含任何账号凭证；`config.env`、数据库、下载内容都已加入 `.gitignore`。
+- 项目不含任何账号凭证；`config.env`、`.env`、`cookie.txt`、数据库、下载内容都已加入 `.gitignore`。请勿把 Cookie / 密钥提交进仓库。

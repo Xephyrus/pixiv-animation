@@ -1,3 +1,5 @@
+import { icon } from "/assets/js/icons.js";
+
 const bootstrapEl = document.getElementById("galleryBootstrap");
 const main = document.getElementById("main");
 const workCount = document.getElementById("workCount");
@@ -22,9 +24,9 @@ function typeLabel(type) {
 }
 
 function typeIcon(type) {
-  if (type === 2) return "fa-film";
-  if (type === 1) return "fa-book-open";
-  return "fa-image";
+  if (type === 2) return "film";
+  if (type === 1) return "book-open";
+  return "image";
 }
 
 function escapeHtml(value) {
@@ -35,7 +37,7 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
-function createPageButton(page, { label, icon, current = false, edge = false, disabled = false }) {
+function createPageButton(page, { label, icon: iconName, current = false, edge = false, disabled = false }) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = current
@@ -46,11 +48,8 @@ function createPageButton(page, { label, icon, current = false, edge = false, di
   button.disabled = disabled;
   if (current) button.setAttribute("aria-current", "page");
 
-  if (icon) {
-    const iconElement = document.createElement("i");
-    iconElement.className = `fa-solid ${icon}`;
-    iconElement.setAttribute("aria-hidden", "true");
-    button.append(iconElement);
+  if (iconName) {
+    button.insertAdjacentHTML("beforeend", icon(iconName));
   }
 
   if (edge) {
@@ -109,13 +108,13 @@ function renderPagination(totalPages, start, end) {
   const buttons = [
     createPageButton(1, {
       label: "首页",
-      icon: "fa-angles-left",
+      icon: "chevrons-left",
       edge: true,
       disabled: currentPage === 1,
     }),
     createPageButton(Math.max(1, currentPage - 1), {
       label: "上一页",
-      icon: "fa-angle-left",
+      icon: "chevron-left",
       edge: true,
       disabled: currentPage === 1,
     }),
@@ -144,13 +143,13 @@ function renderPagination(totalPages, start, end) {
   buttons.push(
     createPageButton(Math.min(totalPages, currentPage + 1), {
       label: "下一页",
-      icon: "fa-angle-right",
+      icon: "chevron-right",
       edge: true,
       disabled: currentPage === totalPages,
     }),
     createPageButton(totalPages, {
       label: "尾页",
-      icon: "fa-angles-right",
+      icon: "chevrons-right",
       edge: true,
       disabled: currentPage === totalPages,
     }),
@@ -202,7 +201,7 @@ function renderPage() {
       const cover = escapeHtml(work.coverUrl || "");
       const href = escapeHtml(work.viewUrl || "#");
       const badge = typeLabel(work.illustType);
-      const icon = typeIcon(work.illustType);
+      const iconName = typeIcon(work.illustType);
       const action = work.illustType === 2 ? "查看动画" : "查看作品";
       const kind =
         work.illustType === 2 ? "动态插画" : work.illustType === 1 ? "漫画" : "插画";
@@ -217,15 +216,18 @@ function renderPage() {
                                 loading="${eager ? "eager" : "lazy"}"
                                 decoding="async"
                                 ${eager ? 'fetchpriority="high"' : ""}>
-                            <span class="work-card-badge"><i class="fa-solid ${icon}" aria-hidden="true"></i> ${badge}</span>
-                            ${work.illustType === 2 ? '<span class="work-card-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>' : ""}
+                            <span class="work-card-badge">${badge}</span>
+                            ${work.illustType === 2 ? `<span class="work-card-play" aria-hidden="true">${icon("play")}</span>` : ""}
                         </div>
                         <div class="work-card-content">
-                            <h2 class="work-card-title">${title}</h2>
-                            <p class="work-card-meta"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Pixiv ${kind} · ${escapeHtml(work.id)}</span></p>
+                            <div class="work-card-heading">
+                                <span class="work-card-type-icon" aria-hidden="true">${icon(iconName)}</span>
+                                <h2 class="work-card-title">${title}</h2>
+                            </div>
+                            <p class="work-card-meta">${icon("hashtag")}<span>Pixiv ${kind} · ${escapeHtml(work.id)}</span></p>
                             <span class="work-card-action">
-                                <span class="work-card-action-label"><i class="fa-regular fa-circle-play" aria-hidden="true"></i> ${action}</span>
-                                <i class="fa-solid fa-arrow-right work-card-arrow" aria-hidden="true"></i>
+                                <span class="work-card-action-label">${icon("circle-play")} ${action}</span>
+                                ${icon("arrow-right", "work-card-arrow")}
                             </span>
                         </div>
                     </a>

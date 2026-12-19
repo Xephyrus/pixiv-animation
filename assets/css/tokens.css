@@ -1,0 +1,206 @@
+/* Cold tool-glass design tokens — Pixiv Animation */
+
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --brand: #ff7800;
+  --brand-hover: #ff9638;
+  --brand-soft: color-mix(in oklab, #ff7800 14%, #ffffff);
+  --brand-muted: color-mix(in oklab, #ff7800 28%, #ffffff);
+  --brand-border: color-mix(in oklab, #ff7800 32%, #d7dde8);
+  --brand-fg: #c45a00;
+  --brand-fg-emphasis: #8a3f00;
+  --brand-contrast: #ffffff;
+  --brand-rgb: 255, 120, 0;
+
+  /* Surfaces / text */
+  --bg-body: #eef1f6;
+  --bg-body-2: #f7f8fb;
+  --bg-1: #ffffff;
+  --bg-2: #f1f3f8;
+  --fg-body: #1f2430;
+  --fg-1: #1f2430;
+  --fg-2: #5c6578;
+  --text: var(--fg-1);
+  --muted: var(--fg-2);
+  --surface: rgb(255 255 255 / 72%);
+  --surface-solid: #ffffff;
+
+  /* Glass */
+  --glass-bg: rgb(255 255 255 / 58%);
+  --glass-bg-strong: rgb(255 255 255 / 72%);
+  --glass-border: rgb(255 255 255 / 55%);
+  --glass-border-subtle: rgb(31 36 48 / 10%);
+  --glass-blur: 12px;
+  --glass-saturate: 1.2;
+  --glass-shine: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 55%) 0%,
+    rgb(255 255 255 / 12%) 42%,
+    rgb(255 255 255 / 0%) 70%
+  );
+
+  /* Atmosphere */
+  --glow-1: color-mix(in oklab, #ff7800 18%, transparent);
+  --glow-2: color-mix(in oklab, #7aa2ff 16%, transparent);
+  --glow-3: color-mix(in oklab, #9bb0c9 20%, transparent);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  /* 保留变量名以免遗漏引用，但禁止再做胶囊形 UI；等同中等圆角 */
+  --radius-pill: var(--radius-md);
+
+  /* Shadow */
+  --shadow-sm: 0 1px 2px rgb(31 36 48 / 5%), 0 4px 12px rgb(31 36 48 / 6%);
+  --shadow-md: 0 4px 10px rgb(31 36 48 / 8%), 0 14px 28px rgb(31 36 48 / 10%);
+  --shadow-lg: 0 8px 16px rgb(31 36 48 / 8%), 0 24px 48px rgb(31 36 48 / 12%);
+  --shadow-accent: 0 8px 24px rgb(255 120 0 / 20%);
+  --shadow-accent-strong: 0 12px 32px rgb(255 120 0 / 30%);
+
+  /* Motion */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-soft: cubic-bezier(.4, 0, .2, 1);
+  --dur-fast: 150ms;
+  --dur-mid: 220ms;
+  --dur-slow: 320ms;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Type */
+  --font-sans: "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px color-mix(in oklab, #ff7800 28%, transparent);
+
+  /* Scrollbar */
+  --scrollbar-size: 10px;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #c4cedd;
+  --scrollbar-thumb-hover: #9eadc4;
+
+  /* Bootstrap / legacy bridges */
+  --bs-bg-body: var(--bg-body);
+  --bs-bg-1: var(--bg-1);
+  --bs-bg-2: var(--bg-2);
+  --bs-fg-body: var(--fg-body);
+  --bs-fg-1: var(--fg-1);
+  --bs-fg-2: var(--fg-2);
+  --bs-primary-base: var(--brand);
+  --bs-primary-bg: var(--brand);
+  --bs-primary-bg-subtle: var(--brand-soft);
+  --bs-primary-bg-muted: var(--brand-muted);
+  --bs-primary-border: var(--brand-border);
+  --bs-primary-fg: var(--brand-fg);
+  --bs-primary-fg-emphasis: var(--brand-fg-emphasis);
+  --bs-primary-focus-ring: color-mix(in oklab, #ff7800 45%, transparent);
+  --bs-primary-contrast: var(--brand-contrast);
+  --bs-accent-base: var(--brand);
+  --bs-accent-bg: var(--brand);
+  --bs-accent-bg-subtle: var(--brand-soft);
+  --bs-accent-bg-muted: var(--brand-muted);
+  --bs-accent-border: var(--brand-border);
+  --bs-accent-fg: var(--brand-fg);
+  --bs-accent-fg-emphasis: var(--brand-fg-emphasis);
+  --bs-accent-focus-ring: color-mix(in oklab, #ff7800 45%, transparent);
+  --bs-accent-contrast: var(--brand-contrast);
+  --gallery-accent: var(--brand);
+  --gallery-accent-hover: var(--brand-hover);
+  --gallery-accent-soft: var(--brand-soft);
+  --gallery-accent-border: var(--brand-border);
+  --gallery-accent-contrast: var(--brand-contrast);
+  --gallery-accent-rgb: var(--brand-rgb);
+  --gallery-surface: var(--surface-solid);
+  --gallery-muted: var(--muted);
+  --gallery-text: var(--text);
+}
+
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+
+  --brand: #ff7800;
+  --brand-hover: #ff9638;
+  --brand-soft: color-mix(in oklab, #ff7800 18%, #1a1c21);
+  --brand-muted: color-mix(in oklab, #ff7800 28%, #1a1c21);
+  --brand-border: color-mix(in oklab, #ff7800 28%, #3a404c);
+  --brand-fg: #ff9638;
+  --brand-fg-emphasis: #ffb06a;
+  --brand-contrast: #ffffff;
+  --brand-rgb: 255, 120, 0;
+
+  --bg-body: #1a1c21;
+  --bg-body-2: #22252c;
+  --bg-1: #262a33;
+  --bg-2: #2d323d;
+  --fg-body: #f2f4f8;
+  --fg-1: #f2f4f8;
+  --fg-2: #a7b0c0;
+  --text: var(--fg-1);
+  --muted: var(--fg-2);
+  --surface: rgb(38 42 51 / 72%);
+  --surface-solid: #262a33;
+
+  --glass-bg: rgb(32 36 45 / 62%);
+  --glass-bg-strong: rgb(38 42 51 / 78%);
+  --glass-border: rgb(255 255 255 / 10%);
+  --glass-border-subtle: rgb(255 255 255 / 8%);
+  --glass-shine: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 12%) 0%,
+    rgb(255 255 255 / 4%) 40%,
+    rgb(255 255 255 / 0%) 70%
+  );
+
+  --glow-1: color-mix(in oklab, #ff7800 22%, transparent);
+  --glow-2: color-mix(in oklab, #5b7fd6 14%, transparent);
+  --glow-3: color-mix(in oklab, #3d4658 35%, transparent);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%), 0 6px 16px rgb(0 0 0 / 22%);
+  --shadow-md: 0 6px 14px rgb(0 0 0 / 30%), 0 18px 36px rgb(0 0 0 / 28%);
+  --shadow-lg: 0 10px 24px rgb(0 0 0 / 34%), 0 28px 56px rgb(0 0 0 / 32%);
+  --shadow-accent: 0 8px 24px rgb(255 120 0 / 24%);
+  --shadow-accent-strong: 0 12px 32px rgb(255 120 0 / 32%);
+
+  --focus-ring: 0 0 0 3px color-mix(in oklab, #ff7800 36%, transparent);
+
+  --scrollbar-thumb: #3d4658;
+  --scrollbar-thumb-hover: #586578;
+
+  --bs-bg-body: var(--bg-body);
+  --bs-bg-1: var(--bg-1);
+  --bs-bg-2: var(--bg-2);
+  --bs-fg-body: var(--fg-body);
+  --bs-fg-1: var(--fg-1);
+  --bs-fg-2: var(--fg-2);
+  --bs-primary-bg-subtle: var(--brand-soft);
+  --bs-primary-bg-muted: var(--brand-muted);
+  --bs-primary-border: var(--brand-border);
+  --bs-primary-fg: var(--brand-fg);
+  --bs-primary-fg-emphasis: var(--brand-fg-emphasis);
+  --bs-accent-bg-subtle: var(--brand-soft);
+  --bs-accent-bg-muted: var(--brand-muted);
+  --bs-accent-border: var(--brand-border);
+  --bs-accent-fg: var(--brand-fg);
+  --bs-accent-fg-emphasis: var(--brand-fg-emphasis);
+  --gallery-accent-soft: var(--brand-soft);
+  --gallery-accent-border: var(--brand-border);
+  --gallery-surface: var(--surface-solid);
+  --gallery-muted: var(--muted);
+  --gallery-text: var(--text);
+}

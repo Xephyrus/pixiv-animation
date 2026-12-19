@@ -261,9 +261,12 @@ SQL);
     /** @return list<string> */
     public function listFiles(string $workId): array
     {
-        $stmt = $this->pdo->prepare('SELECT filename FROM files WHERE work_id = ? ORDER BY filename');
+        $stmt = $this->pdo->prepare('SELECT filename FROM files WHERE work_id = ?');
         $stmt->execute([$workId]);
-        return array_column($stmt->fetchAll(), 'filename');
+        $files = array_column($stmt->fetchAll(), 'filename');
+        // 自然排序：p1, p2, p10（而非字典序 p1, p10, p2）
+        usort($files, 'strnatcasecmp');
+        return $files;
     }
 
     private function normalizeWork(array $row): array

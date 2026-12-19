@@ -36,29 +36,29 @@ $navActive = 'home';
 ob_start();
 ?>
 <main class="edit-page-main">
-<header class="gallery-heading edit-page-heading">
+<header class="gallery-heading glass-panel edit-page-heading">
     <div class="edit-page-intro">
-        <p class="gallery-kicker"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit Work</p>
+        <p class="gallery-kicker"><?= icon('edit') ?> Edit Work</p>
         <h1 class="gallery-title">编辑作品信息</h1>
         <div class="edit-page-meta" aria-label="作品概览">
-            <span><i class="fa-solid fa-hashtag" aria-hidden="true"></i>ID <?= h($id) ?></span>
-            <span><i class="fa-regular fa-images" aria-hidden="true"></i><?= h($typeLabel) ?></span>
-            <span><i class="fa-regular fa-file-image" aria-hidden="true"></i><?= h((string) $work['fileCount']) ?> 个文件</span>
+            <span><?= icon('hashtag') ?>ID <?= h($id) ?></span>
+            <span><?= icon('images') ?><?= h($typeLabel) ?></span>
+            <span><?= icon('file-image') ?><?= h((string) $work['fileCount']) ?> 个文件</span>
         </div>
         <p class="edit-page-note">
-            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <?= icon('info') ?>
             <span>仅修改本地数据库，不会影响 <bdi>Pixiv</bdi> 上的作品。</span>
         </p>
     </div>
     <a class="btn-outline theme-primary edit-return-link" href="<?= h($viewUrl) ?>">
-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <?= icon('arrow-left') ?>
         返回作品
     </a>
 </header>
 
 <div class="row g-4 download-layout edit-layout mb-5">
     <section class="col-lg-7" aria-labelledby="editFormTitle">
-        <div class="download-panel download-form-panel edit-form-panel">
+        <div class="download-panel glass-panel download-form-panel edit-form-panel">
             <div class="download-panel-heading edit-panel-heading">
                 <div>
                     <h2 class="download-panel-title" id="editFormTitle">作品信息</h2>
@@ -100,11 +100,8 @@ ob_start();
                 </div>
 
                 <div class="download-actions edit-actions action-btn-group btn-group" role="group" aria-label="编辑操作">
-                    <button type="submit" class="btn-solid theme-primary" id="saveBtn">
-                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                        保存
-                    </button>
-                    <a class="btn-outline theme-primary" href="<?= h($viewUrl) ?>" role="button">取消编辑</a>
+                    <button type="submit" class="btn-solid theme-primary w-8" id="saveBtn">保存</button>
+                    <a class="btn-outline theme-primary w-8" href="<?= h($viewUrl) ?>" role="button">取消编辑</a>
                 </div>
 
                 <p id="editStatus" class="edit-status" role="status" aria-live="polite"></p>
@@ -113,7 +110,7 @@ ob_start();
     </section>
 
     <section class="col-lg-5 edit-preview-column" aria-labelledby="editPreviewTitle">
-        <div class="download-panel edit-preview-panel">
+        <div class="download-panel glass-panel edit-preview-panel">
             <div class="download-panel-heading edit-panel-heading">
                 <div>
                     <h2 class="download-panel-title" id="editPreviewTitle">作品预览</h2>

@@ -1,5 +1,11 @@
 # 本地配置与凭证
 config.env
+.env
+.env.*
+!.env.example
+cookie.txt
+*.cookie
+data/.pixiv-cookie.tmp
 
 # 数据库与运行产物
 data/*
@@ -8,6 +14,11 @@ data/*
 # 下载内容
 downloads/*
 !downloads/.gitkeep
+
+# 临时脚本与本地草稿
+tmp_*.php
+tmp_*.js
+*.tmp
 
 logs/
 *.part

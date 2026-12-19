@@ -95,6 +95,13 @@ function formatSize(bytes) {
   return (size >= 10 || index === 0 ? size.toFixed(0) : size.toFixed(1)) + ' ' + units[index];
 }
 
+/** @type {{ total: number, ratios: Map<number, number>, label: string }} */
+const progressState = {
+  total: 0,
+  ratios: new Map(),
+  label: '',
+};
+
 function setProgress(percent, text) {
   if (!progressEl) return;
   progressEl.hidden = false;
@@ -105,6 +112,9 @@ function setProgress(percent, text) {
 }
 
 function resetProgress() {
+  progressState.total = 0;
+  progressState.ratios.clear();
+  progressState.label = '';
   if (!progressEl) return;
   progressEl.hidden = true;
   if (progressBar) progressBar.style.width = '0%';
@@ -112,32 +122,97 @@ function resetProgress() {
   if (progressText) progressText.textContent = '';
 }
 
+function progressPercent() {
+  const total = progressState.total;
+  if (total <= 0) return 0;
+  let sum = 0;
+  for (const ratio of progressState.ratios.values()) {
+    sum += Math.max(0, Math.min(1, ratio));
+  }
+  return (sum / total) * 100;
+}
+
+function doneFileCount() {
+  let count = 0;
+  for (const ratio of progressState.ratios.values()) {
+    if (ratio >= 1) count += 1;
+  }
+  return count;
+}
+
+function refreshProgress(label) {
+  if (label !== undefined) progressState.label = label;
+  setProgress(progressPercent(), progressState.label);
+}
+
+function markFileRatio(index, ratio) {
+  const key = Number(index) || 0;
+  if (key <= 0) return;
+  const next = Math.max(0, Math.min(1, Number(ratio) || 0));
+  const prev = progressState.ratios.get(key) ?? 0;
+  // Never move a finished file backwards (concurrent progress can interleave).
+  if (prev >= 1) return;
+  if (next < prev) return;
+  progressState.ratios.set(key, next);
+}
+
 function handleDownloadEvent(event) {
   switch (event.type) {
-    case 'start':
-      setProgress(0, `准备下载 ${event.total} 个文件`);
-      appendLog(`开始下载：${event.title || event.id}（${event.total} 个文件）`);
+    case 'start': {
+      const total = Math.max(0, Number(event.total) || 0);
+      progressState.total = total;
+      progressState.ratios.clear();
+      setStatus('正在下载', 'running');
+      refreshProgress(`准备下载 ${total} 个文件`);
+      appendLog(`开始下载：${event.title || event.id}（${total} 个文件）`);
       break;
-    case 'file':
+    }
+    case 'file': {
+      const index = Number(event.index) || 0;
+      const total = Number(event.total) || progressState.total;
+      if (total > 0) progressState.total = total;
+
       if (event.status === 'start') {
-        appendLog(`↓ ${event.filename}（${event.index}/${event.total}）`);
+        markFileRatio(index, Math.max(progressState.ratios.get(index) ?? 0, 0));
+        appendLog(`↓ ${event.filename}（${index}/${total}）`);
+        refreshProgress(`下载中 ${doneFileCount()}/${total}`);
       } else if (event.status === 'skipped') {
+        markFileRatio(index, 1);
         appendLog(`跳过已存在：${event.filename}`);
+        refreshProgress(`已处理 ${doneFileCount()}/${total}`);
       } else if (event.status === 'success') {
-        appendLog(`✓ ${event.filename} · ${formatSize(event.size)}`, 'download-log-ok');
+        markFileRatio(index, 1);
+        appendLog(`${event.filename} · ${formatSize(event.size)}`, 'download-log-ok');
+        refreshProgress(`已处理 ${doneFileCount()}/${total}`);
       } else if (event.status === 'error') {
-        appendLog(`! ${event.filename}：${event.error}`, 'download-log-err');
+        markFileRatio(index, 1);
+        appendLog(`${event.filename}：${event.error}`, 'download-log-err');
+        refreshProgress(`已处理 ${doneFileCount()}/${total}`);
       }
       break;
+    }
     case 'progress': {
-      const fileRatio = event.totalBytes > 0 ? Math.min(1, event.bytes / event.totalBytes) : 0;
-      const percent = event.total > 0 ? ((event.index - 1 + fileRatio) / event.total) * 100 : 0;
-      setProgress(
-        percent,
-        `下载中 ${event.index}/${event.total} · ${event.filename} · ${formatSize(event.bytes)}`
+      const index = Number(event.index) || 0;
+      const total = Number(event.total) || progressState.total;
+      if (total > 0) progressState.total = total;
+      const fileRatio =
+        event.totalBytes > 0 ? Math.min(1, (Number(event.bytes) || 0) / event.totalBytes) : progressState.ratios.get(index) ?? 0;
+      markFileRatio(index, fileRatio);
+      refreshProgress(
+        `下载中 ${index}/${total} · ${event.filename} · ${formatSize(event.bytes)}${
+          event.totalBytes > 0 ? ` / ${formatSize(event.totalBytes)}` : ''
+        }`,
       );
       break;
     }
+    case 'phase':
+      if (event.phase === 'extract') {
+        refreshProgress(event.message || '正在解压…');
+        appendLog(event.message || '正在解压…');
+      } else if (event.message) {
+        appendLog(event.message);
+      }
+      break;
     case 'info':
       if (event.message) appendLog(event.message);
       break;
@@ -260,7 +335,6 @@ form?.addEventListener('submit', async (event) => {
   warnIfCookieIncomplete(cookie);
   startBtn.disabled = true;
   setStatus('正在下载', 'running');
-  appendLog('开始下载…');
 
   try {
     const response = await fetch('/api/download', {

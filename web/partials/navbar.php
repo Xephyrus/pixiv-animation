@@ -23,28 +23,28 @@ $navActive = $navActive ?? '';
             <button class="btn-subtle btn-icon theme-secondary" type="button" id="navbarDropdownToggleTheme"
                 data-bs-toggle="menu" data-bs-placement="bottom-end" aria-label="切换主题（自动）"
                 aria-controls="themeMenu" aria-expanded="false">
-                <i class="fas fa-sun theme-icon theme-icon-light" aria-hidden="true"></i>
-                <i class="fas fa-moon theme-icon theme-icon-dark" aria-hidden="true"></i>
-                <i class="fas fa-circle-half-stroke theme-icon theme-icon-auto" aria-hidden="true"></i>
+                <?= icon('sun', 'theme-icon theme-icon-light') ?>
+                <?= icon('moon', 'theme-icon theme-icon-dark') ?>
+                <?= icon('contrast', 'theme-icon theme-icon-auto') ?>
             </button>
             <div class="menu menu-translucent" id="themeMenu" aria-labelledby="navbarDropdownToggleTheme">
                 <button class="menu-item d-flex align-items-center" data-bs-theme-value="light" data-theme="light"
                     type="button" aria-pressed="false">
-                    <i class="fas fa-sun" aria-hidden="true"></i>
+                    <?= icon('sun') ?>
                     <span>浅色</span>
-                    <i class="fas fa-check theme-check" hidden aria-hidden="true"></i>
+                    <?= icon('check', 'theme-check') ?>
                 </button>
                 <button class="menu-item d-flex align-items-center" data-bs-theme-value="dark" data-theme="dark"
                     type="button" aria-pressed="false">
-                    <i class="fas fa-moon" aria-hidden="true"></i>
+                    <?= icon('moon') ?>
                     <span>深色</span>
-                    <i class="fas fa-check theme-check" hidden aria-hidden="true"></i>
+                    <?= icon('check', 'theme-check') ?>
                 </button>
                 <button class="menu-item d-flex align-items-center active" data-bs-theme-value="auto" data-theme="auto"
                     type="button" aria-pressed="true">
-                    <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+                    <?= icon('contrast') ?>
                     <span>自动</span>
-                    <i class="fas fa-check theme-check" aria-hidden="true"></i>
+                    <?= icon('check', 'theme-check') ?>
                 </button>
             </div>
         </div>

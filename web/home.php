@@ -39,9 +39,9 @@ function gallery_type_label(int $type): string
 function gallery_type_icon(int $type): string
 {
     return match ($type) {
-        2 => 'fa-film',
-        1 => 'fa-book-open',
-        default => 'fa-image',
+        2 => 'film',
+        1 => 'book-open',
+        default => 'image',
     };
 }
 
@@ -68,10 +68,14 @@ function render_work_card(array $work, int $index): string
     $eager = $index < 8;
     $coverAttr = $cover !== '' ? ' style="--work-cover: url(\'' . $cover . '\')"' : '';
     $play = $type === 2
-        ? '<span class="work-card-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>'
+        ? '<span class="work-card-play" aria-hidden="true">' . icon('play') . '</span>'
         : '';
     $loading = $eager ? 'eager' : 'lazy';
     $priority = $eager ? ' fetchpriority="high"' : '';
+    $typeIcon = icon($icon);
+    $hashIcon = icon('hashtag');
+    $circlePlayIcon = icon('circle-play');
+    $arrowIcon = icon('arrow-right', 'work-card-arrow');
 
     return <<<HTML
 <article class="work-card">
@@ -82,15 +86,18 @@ function render_work_card(array $work, int $index): string
                 width="400" height="600"
                 loading="{$loading}"
                 decoding="async"{$priority}>
-            <span class="work-card-badge"><i class="fa-solid {$icon}" aria-hidden="true"></i> {$badge}</span>
+            <span class="work-card-badge">{$badge}</span>
             {$play}
         </div>
         <div class="work-card-content">
-            <h2 class="work-card-title">{$title}</h2>
-            <p class="work-card-meta"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Pixiv {$kind} · {$id}</span></p>
+            <div class="work-card-heading">
+                <span class="work-card-type-icon" aria-hidden="true">{$typeIcon}</span>
+                <h2 class="work-card-title">{$title}</h2>
+            </div>
+            <p class="work-card-meta">{$hashIcon}<span>Pixiv {$kind} · {$id}</span></p>
             <span class="work-card-action">
-                <span class="work-card-action-label"><i class="fa-regular fa-circle-play" aria-hidden="true"></i> {$action}</span>
-                <i class="fa-solid fa-arrow-right work-card-arrow" aria-hidden="true"></i>
+                <span class="work-card-action-label">{$circlePlayIcon} {$action}</span>
+                {$arrowIcon}
             </span>
         </div>
     </a>
@@ -147,7 +154,7 @@ function render_page_button(
 
     $content = '';
     if ($icon !== null) {
-        $content .= '<i class="fa-solid ' . h($icon) . '" aria-hidden="true"></i>';
+        $content .= icon($icon);
     }
     if ($edge) {
         $content .= '<span class="btn-label-sm">' . h($label) . '</span>';
@@ -161,18 +168,21 @@ function render_page_button(
 ob_start();
 ?>
 <section class="gallery" aria-labelledby="galleryTitle">
-    <header class="gallery-heading">
+    <header class="gallery-heading glass-panel">
         <div>
-            <p class="gallery-kicker"><i class="fa-solid fa-images" aria-hidden="true"></i> Animation Gallery</p>
+            <p class="gallery-kicker"><?= icon('images') ?> Animation Gallery</p>
             <h1 class="gallery-title" id="galleryTitle">Pixiv Animation</h1>
             <p class="gallery-description">精选动态插画，点击卡片开始播放。</p>
         </div>
         <form class="gallery-toolbar" id="gallerySearchForm" role="search">
             <label class="visually-hidden" for="gallerySearch">搜索作品</label>
-            <input class="gallery-search" id="gallerySearch" name="search" type="search"
-                value="<?= h($search) ?>" placeholder="搜索角色 / 标题 / ID" autocomplete="off">
+            <div class="gallery-search-wrap">
+                <?= icon('search', 'gallery-search-icon') ?>
+                <input class="gallery-search" id="gallerySearch" name="search" type="search"
+                    value="<?= h($search) ?>" placeholder="搜索角色 / 标题 / ID" autocomplete="off">
+            </div>
             <span class="gallery-count" aria-live="polite">
-                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                <?= icon('layers') ?>
                 <span id="workCount"><?= h((string) $totalWorks) ?> 部作品</span>
             </span>
         </form>
@@ -202,8 +212,8 @@ ob_start();
     </p>
     <div id="paginationControls" class="btn-group flex-wrap pagination-controls" role="group" aria-label="分页控件">
         <?php if ($totalPages > 1): ?>
-            <?= render_page_button(1, '首页', false, true, $currentPage === 1, 'fa-angles-left') ?>
-            <?= render_page_button(max(1, $currentPage - 1), '上一页', false, true, $currentPage === 1, 'fa-angle-left') ?>
+            <?= render_page_button(1, '首页', false, true, $currentPage === 1, 'chevrons-left') ?>
+            <?= render_page_button(max(1, $currentPage - 1), '上一页', false, true, $currentPage === 1, 'chevron-left') ?>
             <?php foreach (gallery_visible_pages($currentPage, $totalPages) as $page): ?>
                 <?php if ($page === 'ellipsis'): ?>
                     <button type="button" class="btn-outline theme-primary" disabled aria-hidden="true">…</button>
@@ -211,8 +221,8 @@ ob_start();
                     <?= render_page_button((int) $page, '第 ' . $page . ' 页', (int) $page === $currentPage) ?>
                 <?php endif; ?>
             <?php endforeach; ?>
-            <?= render_page_button(min($totalPages, $currentPage + 1), '下一页', false, true, $currentPage === $totalPages, 'fa-angle-right') ?>
-            <?= render_page_button($totalPages, '尾页', false, true, $currentPage === $totalPages, 'fa-angles-right') ?>
+            <?= render_page_button(min($totalPages, $currentPage + 1), '下一页', false, true, $currentPage === $totalPages, 'chevron-right') ?>
+            <?= render_page_button($totalPages, '尾页', false, true, $currentPage === $totalPages, 'chevrons-right') ?>
         <?php endif; ?>
     </div>
 </nav>
@@ -226,5 +236,18 @@ ob_start();
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php
 $content = ob_get_clean();
-$extraScripts = '<script src="/assets/js/gallery.js" type="module"></script>';
+$galleryJs = '/assets/js/gallery.js';
+$iconsJs = '/assets/js/icons.js';
+$galleryFull = dirname(__DIR__) . str_replace('/', DIRECTORY_SEPARATOR, $galleryJs);
+$iconsFull = dirname(__DIR__) . str_replace('/', DIRECTORY_SEPARATOR, $iconsJs);
+$galleryVer = is_file($galleryFull) ? (int) filemtime($galleryFull) : 0;
+$iconsVer = is_file($iconsFull) ? (int) filemtime($iconsFull) : 0;
+$extraScripts = '<script type="importmap">'
+    . json_encode([
+        'imports' => [
+            '/assets/js/icons.js' => $iconsJs . '?v=' . $iconsVer,
+        ],
+    ], JSON_UNESCAPED_SLASHES)
+    . '</script>'
+    . '<script src="' . h($galleryJs . '?v=' . $galleryVer) . '" type="module"></script>';
 require __DIR__ . '/layout.php';

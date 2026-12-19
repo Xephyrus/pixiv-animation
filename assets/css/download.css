@@ -4,17 +4,19 @@
 
 .download-progress .progress-track {
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
+    background: var(--brand-border);
 }
 
 .download-progress .progress {
-    transition: width .2s linear;
+    transition: width var(--dur-fast) linear;
+    background: linear-gradient(90deg, var(--brand), var(--brand-hover));
 }
 
 .download-progress-text {
     margin: .45rem 0 0;
     font-size: .8125rem;
-    color: var(--bs-fg-2);
+    color: var(--muted);
     font-variant-numeric: tabular-nums;
 }

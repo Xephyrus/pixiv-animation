@@ -9,14 +9,41 @@
     aspect-ratio: 3 / 4;
     overflow: hidden;
     cursor: zoom-in;
-    background: var(--bs-bg-2);
+    background: var(--bg-2);
+    border: 1px solid var(--glass-border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
     contain: layout;
-    transition: transform .18s ease, box-shadow .18s ease;
+    transition:
+        transform var(--dur-mid) var(--ease-out),
+        box-shadow var(--dur-mid) var(--ease-out),
+        border-color var(--dur-mid) var(--ease-out);
 }
 
 .artwork-grid a:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 12%);
+    transform: translateY(-3px);
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-md), 0 14px 32px rgb(255 120 0 / 12%);
+}
+
+.artwork-grid a img {
+    transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.artwork-grid a:hover img {
+    transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .artwork-grid a,
+    .artwork-grid a img {
+        transition: none;
+    }
+
+    .artwork-grid a:hover,
+    .artwork-grid a:hover img {
+        transform: none;
+    }
 }
 
 .artwork-grid a:focus-visible {

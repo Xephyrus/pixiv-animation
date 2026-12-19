@@ -271,6 +271,8 @@ final class Downloader
         ]);
         $logs[] = ['type' => 'success', 'filename' => basename($zipPath), 'message' => '压缩包下载完成'];
 
+        $this->emit($emit, ['type' => 'phase', 'phase' => 'extract', 'message' => '正在解压…']);
+        $logs[] = ['type' => 'info', 'message' => '正在解压…'];
         $this->extractZip($zipPath, $taskDir);
         $this->emit($emit, ['type' => 'info', 'message' => '解压完成']);
         $logs[] = ['type' => 'info', 'message' => '解压完成'];

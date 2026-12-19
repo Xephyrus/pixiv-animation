@@ -8,6 +8,7 @@ require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/HttpClient.php';
 require_once __DIR__ . '/PixivApi.php';
 require_once __DIR__ . '/Downloader.php';
+require_once __DIR__ . '/icons.php';
 
 function app_root(): string
 {
@@ -166,7 +167,7 @@ function work_frames_from_dir(string $dir, int $defaultDelay = 50): array
         }
         $frames[] = ['file' => $file, 'delay' => $defaultDelay];
     }
-    usort($frames, static fn(array $a, array $b): int => strcmp($a['file'], $b['file']));
+    usort($frames, static fn(array $a, array $b): int => strnatcasecmp($a['file'], $b['file']));
     return $frames;
 }
 

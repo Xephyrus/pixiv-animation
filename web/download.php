@@ -2,19 +2,22 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/src/icons.php';
+
 $pageTitle = '下载 · Pixiv Animation';
 $navActive = 'download';
 
 ob_start();
 ?>
-<header class="download-page-heading">
+<header class="download-page-heading glass-panel">
+    <p class="gallery-kicker"><?= icon('download') ?> Download</p>
     <h1 class="download-page-title">抓取下载</h1>
     <p class="download-page-description">填写 Pixiv 作品 ID 或链接与登录 Cookie。图片、漫画下载原图；动图会自动解压。</p>
 </header>
 
 <div class="row g-4 download-layout mb-5">
     <section class="col-6" aria-labelledby="downloadFormTitle">
-        <div class="download-panel download-form-panel">
+        <div class="download-panel glass-panel download-form-panel">
             <div class="download-panel-heading">
                 <h2 class="download-panel-title" id="downloadFormTitle">下载设置</h2>
             </div>
@@ -32,7 +35,7 @@ ob_start();
                         aria-describedby="cookieHint" autocomplete="off" spellcheck="false" required></textarea>
                 </div>
                 <p class="download-privacy-note" id="cookieHint">
-                    <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                    <?= icon('lock') ?>
                     <span>仅保存在当前浏览器，下载时随请求发送。请从 DevTools → Network 的 Cookie 请求头复制完整值：
                         <code>document.cookie</code> 读不到 HttpOnly 的 PHPSESSID，只贴它会以未登录身份请求，受限作品会返回 404。</span>
                 </p>
@@ -63,11 +66,11 @@ ob_start();
     
                 <div class="download-actions action-btn-group btn-group" role="group" aria-label="下载操作">
                     <button type="submit" class="btn-solid theme-primary" id="startBtn">
-                        <i class="fa-solid fa-download" aria-hidden="true"></i>
+                        <?= icon('download') ?>
                         开始下载
                     </button>
                     <button type="button" class="btn-outline theme-primary" id="fetchMetaBtn">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <?= icon('search') ?>
                         查询作品信息
                     </button>
                 </div>
@@ -76,7 +79,7 @@ ob_start();
     </section>
 
     <section class="col-6" aria-labelledby="downloadLogTitle">
-        <div class="download-panel download-log-panel">
+        <div class="download-panel glass-panel download-log-panel">
             <div class="download-panel-heading download-log-heading">
                 <div>
                     <h2 class="download-panel-title" id="downloadLogTitle">任务日志</h2>
@@ -95,7 +98,7 @@ ob_start();
                 <div id="downloadLog" class="download-log inset" role="log"
                     aria-labelledby="downloadLogTitle" aria-relevant="additions text">
                     <div class="download-log-empty">
-                        <span class="download-log-empty-icon"><i class="fa-regular fa-clipboard" aria-hidden="true"></i></span>
+                        <span class="download-log-empty-icon"><?= icon('clipboard') ?></span>
                         <strong>还没有任务</strong>
                         <span>填写作品信息后，开始下载或查询作品信息。</span>
                     </div>

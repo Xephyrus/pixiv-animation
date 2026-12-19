@@ -37,16 +37,16 @@ ob_start();
         <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
             <div class="action-btn-group btn-group" role="group" aria-label="播放页操作">
                 <button id="playerBackButton" class="btn-outline theme-primary" type="button">
-                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    <?= icon('arrow-left') ?>
                     返回上一页
                 </button>
                 <a class="btn-outline theme-primary" href="/edit/<?= h($id) ?>" role="button">
-                    <i class="fa-regular fa-edit" aria-hidden="true"></i>
+                    <?= icon('edit') ?>
                     编辑信息
                 </a>
             </div>
         </div>
-        <section class="player" aria-label="动画播放器">
+        <section class="player glass-panel" aria-label="动画播放器">
             <header class="player-header">
                 <h1>Ugoira Player</h1>
                 <span id="character"><?= h($character) ?></span>
