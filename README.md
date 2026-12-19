@@ -170,7 +170,7 @@ router.php            内置服务器路由
 
 `.github/workflows/test-and-build.yml` 在 push 到 `master`、Pull Request 与手动触发时执行：
 
-1. PHP 8.2 / 8.3 / 8.4 矩阵下做 `php -l` 全量语法检查，并启动内置服务器做冒烟测试（`/api/health`、`/api/list`、首页、下载页、`sync.php`）
+1. PHP 8.2 / 8.3 / 8.4 / 8.5 矩阵下做 `php -l` 全量语法检查，并启动内置服务器做冒烟测试（`/api/health`、`/api/list`、首页、下载页、`sync.php`）
 2. 构建 Docker 镜像并以容器方式启动，验证 `/api/health`
 
 ## 说明
