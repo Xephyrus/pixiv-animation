@@ -1,8 +1,19 @@
 # Pixiv Animation
 
-用 PHP + SQLite 实现的 Pixiv 作品抓取与播放站：输入作品 ID 抓取插画 / 漫画 / 动图，元数据落库，动图按真实帧延迟在网页里播放。
+[![CI](https://github.com/Xephyrus/pixiv-animation/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Xephyrus/pixiv-animation/actions/workflows/ci.yml)
+[![GitHub](https://img.shields.io/badge/repo-Xephyrus%2Fpixiv--animation-181717?logo=github)](https://github.com/Xephyrus/pixiv-animation)
 
-![test-and-build](https://github.com/Xephyrus/pixiv-animation/actions/workflows/test-and-build.yml/badge.svg)
+[![PHP](https://img.shields.io/badge/PHP-8.1%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-6-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
+[![cURL](https://img.shields.io/badge/cURL-073551?logo=curl&logoColor=white)](https://curl.se/)
+[![GD](https://img.shields.io/badge/GD-thumbnails-43A047)](https://www.php.net/manual/en/book.image.php)
+[![SSE](https://img.shields.io/badge/Realtime-SSE-FF6F00)](#api)
+[![Fancybox](https://img.shields.io/badge/Fancybox-4-FF7800)](https://fancyapps.com/fancybox/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![License](https://img.shields.io/badge/License-Private-lightgrey)](#说明)
+
+用 PHP + SQLite 实现的 Pixiv 作品抓取与播放站：输入作品 ID 抓取插画 / 漫画 / 动图，元数据落库，动图按真实帧延迟在网页里播放。
 
 ## 功能
 
@@ -168,9 +179,9 @@ router.php            内置服务器路由
 
 ## 持续集成
 
-`.github/workflows/test-and-build.yml` 在 push 到 `master`、Pull Request 与手动触发时执行：
+GitHub Actions 工作流 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)（原 `test-and-build.yml`）在 push 到 `master`、Pull Request 与手动触发时执行：
 
-1. PHP 8.2 / 8.3 / 8.4 / 8.5 矩阵下做 `php -l` 全量语法检查，并启动内置服务器做冒烟测试（`/api/health`、`/api/list`、首页、下载页、`sync.php`）
+1. PHP 8.2 / 8.3 / 8.4 / 8.5 矩阵下做 `php -l` 全量语法检查，并启动内置服务器做冒烟测试（`/api/health`、`/api/list`、首页、下载页、缩略图、`sync.php` / 元数据写入）
 2. 构建 Docker 镜像并以容器方式启动，验证 `/api/health`
 
 ## 说明
