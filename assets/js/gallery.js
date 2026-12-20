@@ -263,6 +263,7 @@ async function loadPage(page = currentPage, nextSearch = search) {
     currentPage = json.data.page || currentPage;
     renderPage();
     syncUrl();
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   } catch (error) {
     if (id !== requestId) return;
     main.innerHTML = `<p class="gallery-description gallery-empty">无法加载作品列表：${escapeHtml(error.message || error)}</p>`;
@@ -275,9 +276,45 @@ paginationControls?.addEventListener("click", (event) => {
   if (!button || button.disabled) return;
 
   loadPage(Number(button.dataset.page)).then(() => {
-    paginationControls.querySelector('[aria-current="page"]')?.focus();
-    main.scrollIntoView({ behavior: "smooth", block: "start" });
+    // preventScroll：避免焦点落在底部分页钮时把视口又拽回去
+    paginationControls.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
   });
+});
+
+function isEditableTarget(target) {
+  if (!(target instanceof Element)) return false;
+  if (target.closest("input, textarea, select, [contenteditable='true']")) return true;
+  const el = target instanceof HTMLElement ? target : null;
+  return Boolean(el?.isContentEditable);
+}
+
+function isFancyboxOpen() {
+  // Fancybox 打开时会给 html 加 with-fancybox，并挂上 .fancybox__container
+  if (document.documentElement.classList.contains("with-fancybox")) return true;
+  if (document.querySelector(".fancybox__container")) return true;
+  const Fancybox = window.Fancybox;
+  if (Fancybox && typeof Fancybox.getInstance === "function" && Fancybox.getInstance()) return true;
+  return false;
+}
+
+function totalPagesNow() {
+  return Math.max(1, Math.ceil(totalWorks / pageSize) || 1);
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  if (isEditableTarget(event.target)) return;
+  if (isFancyboxOpen()) return;
+
+  const totalPages = totalPagesNow();
+  if (totalPages <= 1) return;
+
+  const nextPage = event.key === "ArrowLeft" ? currentPage - 1 : currentPage + 1;
+  if (nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return;
+
+  event.preventDefault();
+  loadPage(nextPage);
 });
 
 searchForm?.addEventListener("submit", (event) => {

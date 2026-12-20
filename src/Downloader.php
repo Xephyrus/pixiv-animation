@@ -106,50 +106,28 @@ final class Downloader
         }
 
         if ($pending !== []) {
-            $results = $this->downloadBatches($pending, $cookie, $total, $emit);
+            /** @var array<int, true> $settled 已向客户端发出终态（success/error）的下标 */
+            $settled = [];
 
-            $retry = [];
-            foreach ($results as $i => $result) {
-                if ($result['error'] !== null) {
-                    $task = $pending[$i];
-                    $ext = strtolower(pathinfo($task['path'], PATHINFO_EXTENSION));
-                    $altExt = $ext === 'png' ? 'jpg' : 'png';
-                    $retry[$i] = [
-                        'url' => preg_replace('/\.(jpg|png)(\?|$)/i', '.' . $altExt . '$2', $task['url']) ?? $task['url'],
-                        'path' => preg_replace('/\.[^.]+$/', '.' . $altExt, $task['path']) ?? $task['path'],
-                        'filename' => preg_replace('/\.[^.]+$/', '.' . $altExt, $task['filename']) ?? $task['filename'],
-                    ];
+            $markSuccess = function (int $i, array $result) use (
+                &$files,
+                &$totalSize,
+                &$success,
+                &$logs,
+                &$settled,
+                $emit,
+                $total
+            ): void {
+                if (isset($settled[$i])) {
+                    return;
                 }
-            }
-            if ($retry !== []) {
-                foreach ($this->downloadBatches($retry, $cookie, $total, $emit) as $i => $result) {
-                    $results[$i] = $result;
-                }
-            }
-
-            ksort($results);
-            foreach ($results as $i => $result) {
-                $index = $i + 1;
-                if ($result['error'] !== null) {
-                    $fail++;
-                    $filename = $pending[$i]['filename'];
-                    $logs[] = ['type' => 'error', 'filename' => $filename, 'error' => $result['error'], 'current' => $index, 'total' => $total];
-                    $this->emit($emit, [
-                        'type' => 'file',
-                        'status' => 'error',
-                        'filename' => $filename,
-                        'index' => $index,
-                        'total' => $total,
-                        'error' => $result['error'],
-                    ]);
-                    continue;
-                }
-
+                $settled[$i] = true;
                 $finalName = basename((string) $result['path']);
                 $size = (int) $result['size'];
                 $files[$i] = ['filename' => $finalName, 'size' => $size];
                 $totalSize += $size;
                 $success++;
+                $index = $i + 1;
                 $logs[] = ['type' => 'success', 'filename' => $finalName, 'current' => $index, 'total' => $total];
                 $this->emit($emit, [
                     'type' => 'file',
@@ -159,6 +137,84 @@ final class Downloader
                     'total' => $total,
                     'size' => $size,
                 ]);
+            };
+
+            $markError = function (int $i, array $result, string $filename) use (
+                &$fail,
+                &$logs,
+                &$settled,
+                $emit,
+                $total
+            ): void {
+                if (isset($settled[$i])) {
+                    return;
+                }
+                $settled[$i] = true;
+                $fail++;
+                $index = $i + 1;
+                $error = (string) ($result['error'] ?? '下载失败');
+                $logs[] = ['type' => 'error', 'filename' => $filename, 'error' => $error, 'current' => $index, 'total' => $total];
+                $this->emit($emit, [
+                    'type' => 'file',
+                    'status' => 'error',
+                    'filename' => $filename,
+                    'index' => $index,
+                    'total' => $total,
+                    'error' => $error,
+                ]);
+            };
+
+            // 首轮：成功立即推送；失败留给扩展名重试，暂不发 error。
+            $results = $this->downloadBatches(
+                $pending,
+                $cookie,
+                $total,
+                $emit,
+                static function (int $i, array $result) use ($markSuccess): void {
+                    if ($result['error'] === null) {
+                        $markSuccess($i, $result);
+                    }
+                }
+            );
+
+            $retry = [];
+            foreach ($results as $i => $result) {
+                if ($result['error'] === null || isset($settled[$i])) {
+                    continue;
+                }
+                $task = $pending[$i];
+                $ext = strtolower(pathinfo($task['path'], PATHINFO_EXTENSION));
+                $altExt = $ext === 'png' ? 'jpg' : 'png';
+                $retry[$i] = [
+                    'url' => preg_replace('/\.(jpg|png)(\?|$)/i', '.' . $altExt . '$2', $task['url']) ?? $task['url'],
+                    'path' => preg_replace('/\.[^.]+$/', '.' . $altExt, $task['path']) ?? $task['path'],
+                    'filename' => preg_replace('/\.[^.]+$/', '.' . $altExt, $task['filename']) ?? $task['filename'],
+                ];
+            }
+
+            if ($retry !== []) {
+                foreach ($this->downloadBatches(
+                    $retry,
+                    $cookie,
+                    $total,
+                    $emit,
+                    static function (int $i, array $result) use ($markSuccess, $markError, $retry): void {
+                        if ($result['error'] === null) {
+                            $markSuccess($i, $result);
+                            return;
+                        }
+                        $markError($i, $result, (string) ($retry[$i]['filename'] ?? 'file'));
+                    }
+                ) as $i => $result) {
+                    $results[$i] = $result;
+                }
+            }
+
+            // 未进入重试或重试后仍未结算的失败项
+            foreach ($results as $i => $result) {
+                if ($result['error'] !== null && !isset($settled[$i])) {
+                    $markError($i, $result, (string) ($pending[$i]['filename'] ?? 'file'));
+                }
             }
         }
 
@@ -357,10 +413,16 @@ final class Downloader
      * 按并发数分批下载，批内并行。
      *
      * @param array<int, array{url:string, path:string, filename:string}> $tasks
+     * @param callable(int, array{path:?string, size:int, error:?string}):void|null $onFileComplete 单文件结束即回调（用于实时推送）
      * @return array<int, array{path:?string, size:int, error:?string}>
      */
-    private function downloadBatches(array $tasks, string $cookie, int $total, ?callable $emit = null): array
-    {
+    private function downloadBatches(
+        array $tasks,
+        string $cookie,
+        int $total,
+        ?callable $emit = null,
+        ?callable $onFileComplete = null
+    ): array {
         $concurrency = max(1, $this->config->concurrency);
         $results = [];
 
@@ -380,7 +442,13 @@ final class Downloader
                 ]);
             };
 
-            foreach ($this->http->downloadMany($batch, $cookie, $concurrency, $onProgress) as $index => $result) {
+            $onComplete = $onFileComplete === null
+                ? null
+                : static function (int $index, array $result, array $task) use ($onFileComplete): void {
+                    $onFileComplete($index, $result);
+                };
+
+            foreach ($this->http->downloadMany($batch, $cookie, $concurrency, $onProgress, $onComplete) as $index => $result) {
                 $results[$index] = $result;
             }
         }

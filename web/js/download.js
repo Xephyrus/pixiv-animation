@@ -95,12 +95,34 @@ function formatSize(bytes) {
   return (size >= 10 || index === 0 ? size.toFixed(0) : size.toFixed(1)) + ' ' + units[index];
 }
 
-/** @type {{ total: number, ratios: Map<number, number>, label: string }} */
+/**
+ * 进度按「已完成文件 + 进行中文件的已知字节占比」聚合，只升不降。
+ * 文案展示整体完成/进行中/已接收字节，避免并发时在多个文件名之间跳动。
+ *
+ * @typedef {{ name: string, status: 'pending'|'active'|'done'|'skipped'|'error', bytes: number, totalBytes: number }} ProgressFile
+ * @type {{ total: number, files: Map<number, ProgressFile>, phase: string, lastPercent: number, lastUiAt: number, pendingUi: number|null }}
+ */
 const progressState = {
   total: 0,
-  ratios: new Map(),
-  label: '',
+  files: new Map(),
+  phase: 'download',
+  lastPercent: 0,
+  lastUiAt: 0,
+  pendingUi: null,
 };
+
+function ensureFile(index, name = '') {
+  const key = Number(index) || 0;
+  if (key <= 0) return null;
+  let file = progressState.files.get(key);
+  if (!file) {
+    file = { name: name || `文件 ${key}`, status: 'pending', bytes: 0, totalBytes: 0 };
+    progressState.files.set(key, file);
+  } else if (name) {
+    file.name = name;
+  }
+  return file;
+}
 
 function setProgress(percent, text) {
   if (!progressEl) return;
@@ -112,9 +134,15 @@ function setProgress(percent, text) {
 }
 
 function resetProgress() {
+  if (progressState.pendingUi !== null) {
+    clearTimeout(progressState.pendingUi);
+    progressState.pendingUi = null;
+  }
   progressState.total = 0;
-  progressState.ratios.clear();
-  progressState.label = '';
+  progressState.files.clear();
+  progressState.phase = 'download';
+  progressState.lastPercent = 0;
+  progressState.lastUiAt = 0;
   if (!progressEl) return;
   progressEl.hidden = true;
   if (progressBar) progressBar.style.width = '0%';
@@ -122,38 +150,86 @@ function resetProgress() {
   if (progressText) progressText.textContent = '';
 }
 
-function progressPercent() {
+function computeProgress() {
   const total = progressState.total;
-  if (total <= 0) return 0;
-  let sum = 0;
-  for (const ratio of progressState.ratios.values()) {
-    sum += Math.max(0, Math.min(1, ratio));
+  if (total <= 0) {
+    return { percent: 0, done: 0, active: 0, received: 0, knownTotal: 0 };
   }
-  return (sum / total) * 100;
-}
 
-function doneFileCount() {
-  let count = 0;
-  for (const ratio of progressState.ratios.values()) {
-    if (ratio >= 1) count += 1;
+  let done = 0;
+  let active = 0;
+  let partial = 0;
+  let received = 0;
+  let knownTotal = 0;
+
+  for (const file of progressState.files.values()) {
+    // curl 的已下载字节偶发会超过 Content-Length；展示与占比都按已知总量封顶。
+    const totalBytes = Math.max(0, file.totalBytes);
+    const bytes = Math.max(0, file.bytes);
+    const cappedBytes = totalBytes > 0 ? Math.min(bytes, totalBytes) : bytes;
+    received += cappedBytes;
+    if (totalBytes > 0) knownTotal += totalBytes;
+
+    if (file.status === 'done' || file.status === 'skipped' || file.status === 'error') {
+      done += 1;
+      continue;
+    }
+    if (file.status === 'active') {
+      active += 1;
+      if (totalBytes > 0) {
+        // Cap below 1 until the file event marks completion.
+        partial += Math.min(0.99, cappedBytes / totalBytes);
+      }
+    }
   }
-  return count;
+
+  const raw = ((done + partial) / total) * 100;
+  const percent = Math.max(progressState.lastPercent, Math.min(100, raw));
+  return { percent, done, active, received, knownTotal };
 }
 
-function refreshProgress(label) {
-  if (label !== undefined) progressState.label = label;
-  setProgress(progressPercent(), progressState.label);
+function buildProgressLabel(stats) {
+  if (progressState.phase === 'extract') {
+    return '正在解压…';
+  }
+
+  const total = progressState.total;
+  const parts = [`已完成 ${stats.done}/${total}`];
+  if (stats.active > 0) {
+    parts.push(`下载中 ${stats.active}`);
+  }
+  if (stats.received > 0) {
+    parts.push(
+      stats.knownTotal > 0
+        ? `已接收 ${formatSize(stats.received)} / ${formatSize(stats.knownTotal)}`
+        : `已接收 ${formatSize(stats.received)}`,
+    );
+  } else if (stats.done === 0 && stats.active === 0) {
+    return `准备下载 ${total} 个文件`;
+  }
+  return parts.join(' · ');
 }
 
-function markFileRatio(index, ratio) {
-  const key = Number(index) || 0;
-  if (key <= 0) return;
-  const next = Math.max(0, Math.min(1, Number(ratio) || 0));
-  const prev = progressState.ratios.get(key) ?? 0;
-  // Never move a finished file backwards (concurrent progress can interleave).
-  if (prev >= 1) return;
-  if (next < prev) return;
-  progressState.ratios.set(key, next);
+function paintProgress(force = false) {
+  const stats = computeProgress();
+  const label = buildProgressLabel(stats);
+  const now = performance.now();
+  if (!force && now - progressState.lastUiAt < 200 && Math.abs(stats.percent - progressState.lastPercent) < 0.4) {
+    if (progressState.pendingUi === null) {
+      progressState.pendingUi = window.setTimeout(() => {
+        progressState.pendingUi = null;
+        paintProgress(true);
+      }, 200);
+    }
+    return;
+  }
+  if (progressState.pendingUi !== null) {
+    clearTimeout(progressState.pendingUi);
+    progressState.pendingUi = null;
+  }
+  progressState.lastUiAt = now;
+  progressState.lastPercent = stats.percent;
+  setProgress(stats.percent, label);
 }
 
 function handleDownloadEvent(event) {
@@ -161,9 +237,11 @@ function handleDownloadEvent(event) {
     case 'start': {
       const total = Math.max(0, Number(event.total) || 0);
       progressState.total = total;
-      progressState.ratios.clear();
+      progressState.files.clear();
+      progressState.phase = 'download';
+      progressState.lastPercent = 0;
       setStatus('正在下载', 'running');
-      refreshProgress(`准备下载 ${total} 个文件`);
+      paintProgress(true);
       appendLog(`开始下载：${event.title || event.id}（${total} 个文件）`);
       break;
     }
@@ -171,23 +249,32 @@ function handleDownloadEvent(event) {
       const index = Number(event.index) || 0;
       const total = Number(event.total) || progressState.total;
       if (total > 0) progressState.total = total;
+      const file = ensureFile(index, event.filename || '');
+      if (!file) break;
 
       if (event.status === 'start') {
-        markFileRatio(index, Math.max(progressState.ratios.get(index) ?? 0, 0));
+        if (file.status !== 'done' && file.status !== 'skipped' && file.status !== 'error') {
+          file.status = 'active';
+        }
         appendLog(`↓ ${event.filename}（${index}/${total}）`);
-        refreshProgress(`下载中 ${doneFileCount()}/${total}`);
+        paintProgress(true);
       } else if (event.status === 'skipped') {
-        markFileRatio(index, 1);
+        file.status = 'skipped';
+        file.bytes = Math.max(file.bytes, Number(event.size) || file.bytes);
+        if (event.size) file.totalBytes = Math.max(file.totalBytes, Number(event.size) || 0);
         appendLog(`跳过已存在：${event.filename}`);
-        refreshProgress(`已处理 ${doneFileCount()}/${total}`);
+        paintProgress(true);
       } else if (event.status === 'success') {
-        markFileRatio(index, 1);
-        appendLog(`${event.filename} · ${formatSize(event.size)}`, 'download-log-ok');
-        refreshProgress(`已处理 ${doneFileCount()}/${total}`);
+        file.status = 'done';
+        const size = Number(event.size) || file.bytes;
+        file.bytes = Math.max(file.bytes, size);
+        file.totalBytes = Math.max(file.totalBytes, size);
+        appendLog(`${event.filename} · ${formatSize(size)}`, 'download-log-ok');
+        paintProgress(true);
       } else if (event.status === 'error') {
-        markFileRatio(index, 1);
+        file.status = 'error';
         appendLog(`${event.filename}：${event.error}`, 'download-log-err');
-        refreshProgress(`已处理 ${doneFileCount()}/${total}`);
+        paintProgress(true);
       }
       break;
     }
@@ -195,19 +282,26 @@ function handleDownloadEvent(event) {
       const index = Number(event.index) || 0;
       const total = Number(event.total) || progressState.total;
       if (total > 0) progressState.total = total;
-      const fileRatio =
-        event.totalBytes > 0 ? Math.min(1, (Number(event.bytes) || 0) / event.totalBytes) : progressState.ratios.get(index) ?? 0;
-      markFileRatio(index, fileRatio);
-      refreshProgress(
-        `下载中 ${index}/${total} · ${event.filename} · ${formatSize(event.bytes)}${
-          event.totalBytes > 0 ? ` / ${formatSize(event.totalBytes)}` : ''
-        }`,
-      );
+      const file = ensureFile(index, event.filename || '');
+      if (!file) break;
+      if (file.status === 'done' || file.status === 'skipped' || file.status === 'error') break;
+
+      file.status = 'active';
+      const bytes = Math.max(0, Number(event.bytes) || 0);
+      const totalBytes = Math.max(0, Number(event.totalBytes) || 0);
+      // Bytes from curl can briefly reset on retry; keep the high-water mark.
+      file.bytes = Math.max(file.bytes, bytes);
+      if (totalBytes > 0) {
+        file.totalBytes = Math.max(file.totalBytes, totalBytes);
+      }
+      paintProgress(false);
       break;
     }
     case 'phase':
       if (event.phase === 'extract') {
-        refreshProgress(event.message || '正在解压…');
+        progressState.phase = 'extract';
+        progressState.lastPercent = Math.max(progressState.lastPercent, 99);
+        paintProgress(true);
         appendLog(event.message || '正在解压…');
       } else if (event.message) {
         appendLog(event.message);
@@ -368,6 +462,8 @@ form?.addEventListener('submit', async (event) => {
     if (!result) throw new Error('下载中断，未收到完成事件');
 
     const failCount = result.failCount ?? 0;
+    progressState.phase = 'done';
+    progressState.lastPercent = 100;
     setProgress(100, `完成：${result.fileCount} 个文件，失败 ${failCount}`);
     appendLog(
       `完成：illustType=${result.illustType}，成功 ${result.successCount}，失败 ${failCount}，文件 ${result.fileCount}`,
@@ -376,11 +472,19 @@ form?.addEventListener('submit', async (event) => {
     setStatus(failCount ? '部分失败' : '下载完成', failCount ? 'error' : 'success');
 
     if (result.viewUrl) {
+      const wrap = document.createElement('div');
+      wrap.className = 'download-log-view';
       const a = document.createElement('a');
-      a.className = 'btn btn-link theme-primary px-0';
+      a.className = 'btn-solid theme-primary download-log-view-btn';
       a.href = result.viewUrl;
-      a.textContent = '查看作品 →';
-      logEl.appendChild(a);
+      a.textContent = Number(result.illustType) === 2 ? '查看动画' : '查看作品';
+      wrap.appendChild(a);
+      logEl.appendChild(wrap);
+      stickLogToBottom = true;
+      requestAnimationFrame(() => {
+        scrollLogToBottom(true);
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
     }
   } catch (e) {
     appendLog(String(e.message || e), 'download-log-err');

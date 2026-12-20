@@ -81,14 +81,27 @@ final class HttpClient
      *
      * @param array<int, array{url:string, path:string, filename?:string}> $tasks 键名会原样保留在返回值中
      * @param callable(int, int, int, array):void|null $onProgress ($index, $downloaded, $totalBytes, $task)
+     * @param callable(int, array{path:?string, size:int, error:?string}, array):void|null $onComplete 单文件结束即回调
      * @return array<int, array{path:?string, size:int, error:?string}>
      */
-    public function downloadMany(array $tasks, string $cookie, int $concurrency, ?callable $onProgress = null): array
-    {
+    public function downloadMany(
+        array $tasks,
+        string $cookie,
+        int $concurrency,
+        ?callable $onProgress = null,
+        ?callable $onComplete = null
+    ): array {
         $results = [];
         if ($tasks === []) {
             return $results;
         }
+
+        $finish = static function (int $index, array $result) use (&$results, $tasks, $onComplete): void {
+            $results[$index] = $result;
+            if ($onComplete !== null) {
+                $onComplete($index, $result, $tasks[$index]);
+            }
+        };
 
         $concurrency = max(1, $concurrency);
         $queue = array_keys($tasks);
@@ -106,14 +119,14 @@ final class HttpClient
                 $task = $tasks[$index];
                 $dir = dirname($task['path']);
                 if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
-                    $results[$index] = ['path' => null, 'size' => 0, 'error' => '无法创建目录: ' . $dir];
+                    $finish($index, ['path' => null, 'size' => 0, 'error' => '无法创建目录: ' . $dir]);
                     continue;
                 }
 
                 $tmp = $task['path'] . '.part';
                 $fp = @fopen($tmp, 'wb');
                 if ($fp === false) {
-                    $results[$index] = ['path' => null, 'size' => 0, 'error' => '无法写入临时文件: ' . $tmp];
+                    $finish($index, ['path' => null, 'size' => 0, 'error' => '无法写入临时文件: ' . $tmp]);
                     continue;
                 }
 
@@ -121,7 +134,7 @@ final class HttpClient
                 if ($ch === false) {
                     fclose($fp);
                     @unlink($tmp);
-                    $results[$index] = ['path' => null, 'size' => 0, 'error' => '无法初始化 curl'];
+                    $finish($index, ['path' => null, 'size' => 0, 'error' => '无法初始化 curl']);
                     continue;
                 }
 
@@ -172,21 +185,21 @@ final class HttpClient
 
                 if ($errno !== 0 || $httpCode < 200 || $httpCode >= 300) {
                     @unlink($entry['tmp']);
-                    $results[$index] = [
+                    $finish($index, [
                         'path' => null,
                         'size' => 0,
                         'error' => $errno !== 0 ? ('curl error ' . $errno . ($error !== '' ? ' ' . $error : '')) : ('HTTP ' . $httpCode),
-                    ];
+                    ]);
                     continue;
                 }
 
                 $size = (int) (filesize($entry['tmp']) ?: 0);
                 if (!rename($entry['tmp'], $entry['path'])) {
                     @unlink($entry['tmp']);
-                    $results[$index] = ['path' => null, 'size' => 0, 'error' => '无法保存文件: ' . $entry['path']];
+                    $finish($index, ['path' => null, 'size' => 0, 'error' => '无法保存文件: ' . $entry['path']]);
                     continue;
                 }
-                $results[$index] = ['path' => $entry['path'], 'size' => $size, 'error' => null];
+                $finish($index, ['path' => $entry['path'], 'size' => $size, 'error' => null]);
             }
         }
 

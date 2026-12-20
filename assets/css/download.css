@@ -10,7 +10,8 @@
 }
 
 .download-progress .progress {
-    transition: width var(--dur-fast) linear;
+    /* Slow linear fill — avoids looking like the bar is bouncing on concurrent updates. */
+    transition: width 280ms linear;
     background: linear-gradient(90deg, var(--brand), var(--brand-hover));
 }
 
@@ -19,4 +20,17 @@
     font-size: .8125rem;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
+}
+
+.download-log-view {
+    display: flex;
+    margin: .75rem 0 .25rem;
+    padding: .15rem 0;
+    white-space: normal;
+    font-family: var(--font-sans);
+}
+
+.download-log-view-btn {
+    font-family: var(--font-sans);
+    text-decoration: none;
 }
