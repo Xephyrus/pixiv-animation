@@ -564,8 +564,8 @@ html[data-theme-preference="auto"] #navbarDropdownToggleTheme .theme-icon-auto {
 
 .gallery-kicker .icon {
   color: var(--brand);
-  width: .875em;
-  height: .875em;
+  width: 1rem;
+  height: 1rem;
 }
 
 .gallery-title {
@@ -774,8 +774,12 @@ html[data-theme-preference="auto"] #navbarDropdownToggleTheme .theme-icon-auto {
 
 .work-card-meta .icon {
   color: var(--brand);
-  width: .75em;
-  height: .75em;
+}
+
+.icon-hashtag,
+.work-card-meta .icon-hashtag {
+  width: 1rem;
+  height: 1rem;
 }
 
 .work-card-action {
@@ -803,8 +807,8 @@ html[data-theme-preference="auto"] #navbarDropdownToggleTheme .theme-icon-auto {
 }
 
 .work-card-arrow {
-  width: 1.1em;
-  height: 1.1em;
+  width: 1rem;
+  height: 1rem;
   transition: transform var(--dur-fast) var(--ease-out);
 }
 

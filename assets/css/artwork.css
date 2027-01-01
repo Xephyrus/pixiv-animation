@@ -78,6 +78,17 @@ html.with-fancybox::-webkit-scrollbar {
     display: none;
 }
 
+/*
+ * 灯箱打开时关掉页面玻璃模糊。移动端即便被遮罩盖住，
+ * backdrop-filter 仍会参与合成，左右滑时掉帧明显。
+ */
+html.with-fancybox .glass-panel,
+html.with-fancybox .navbar,
+html.with-fancybox .skip-to-content {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
 .fancybox__container {
     --fancybox-backdrop-bg: #18181b;
     --f-button-color: #dbdbdb;
@@ -90,6 +101,16 @@ html.with-fancybox::-webkit-scrollbar {
     --f-button-svg-filter: drop-shadow(1px 1px 1px rgb(24 24 27 / 15%));
     --f-carousel-slide-padding: calc(var(--f-button-height, 46px) + 20px) 12px
         calc(var(--f-button-height, 46px) + 28px);
+    /* 独立合成层，减轻滑动时与页面背景的互相污染 */
+    transform: translateZ(0);
+    contain: layout paint style;
+}
+
+.fancybox__carousel,
+.fancybox__slide,
+.f-panzoom,
+.f-panzoom__content {
+    backface-visibility: hidden;
 }
 
 .f-carousel__toolbar {
